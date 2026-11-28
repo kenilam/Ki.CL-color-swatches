@@ -5,9 +5,9 @@
  * JWKS for the service that signs access tokens.
  *
  * Run:
- *   npx tsx Server/Scripts/registry.ts record <url>
- *   npx tsx Server/Scripts/registry.ts check <bucket>
- *   npx tsx Server/Scripts/registry.ts publish <bucket> <url>
+ *   npx tsx Server/scripts/registry.ts record <url>
+ *   npx tsx Server/scripts/registry.ts check <bucket>
+ *   npx tsx Server/scripts/registry.ts publish <bucket> <url>
  *
  * record: prints the record for a service at <url>, for a local registry.
  *

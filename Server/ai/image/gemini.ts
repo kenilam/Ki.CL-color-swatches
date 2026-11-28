@@ -1,5 +1,5 @@
-import { throwIfProviderLimitError } from 'server/AI/providerLimitError.js';
-import { parseModelList } from 'server/AI/modelList.js';
+import { throwIfProviderLimitError } from 'server/ai/provider-limit-error.js';
+import { parseModelList } from 'server/ai/model-list.js';
 
 /**
  * Paid last-resort image models. Each has its own quota in AI Studio.

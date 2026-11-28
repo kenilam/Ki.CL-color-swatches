@@ -58,7 +58,13 @@
         ]
       }
     ],
-    "import/no-default-export": "error"
+    "import/no-default-export": "error",
+    "unicorn/filename-case": [
+      "error",
+      {
+        "case": "kebabCase"
+      }
+    ]
   },
   "overrides": [
     {

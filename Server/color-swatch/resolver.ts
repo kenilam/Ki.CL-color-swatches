@@ -4,7 +4,7 @@ import { mongo, Types } from 'mongoose';
 import type { Context } from 'server/schema.js';
 import { ColorSwatches } from 'server/models.js';
 import * as errors from 'server/errors.js';
-import { startingWith } from 'server/helpers/startingWith.js';
+import { startingWith } from 'server/helpers/starting-with.js';
 import { ColorSwatchSource, ColorSwatchStatus } from 'server/types.js';
 import { nameFor } from './name.js';
 import * as notify from './notify.js';

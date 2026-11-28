@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import {
   imageContentType,
   imageExtension,
-} from 'server/helpers/imageFormat.js';
+} from 'server/helpers/image-format.js';
 import * as storage from 'server/storage/index.js';
 
 import type { ColorSwatchResult } from './result.js';

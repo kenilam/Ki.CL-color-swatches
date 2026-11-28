@@ -1,4 +1,4 @@
-import { throwIfProviderLimitError } from 'server/AI/providerLimitError.js';
+import { throwIfProviderLimitError } from 'server/ai/provider-limit-error.js';
 import type { LoopOptions } from './types.js';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';

@@ -17,12 +17,12 @@
     "development": "yarn workspace @ki-cl/color-swatches run types; yarn workspace @ki-cl/color-swatches run dev",
     "lint": "oxlint",
     "production": "yarn build && NODE_ENV=production tsx --tsconfig Server/tsconfig.json Server/index.ts",
-    "registry": "tsx --tsconfig Server/tsconfig.json Server/Scripts/registry.ts",
+    "registry": "tsx --tsconfig Server/tsconfig.json Server/scripts/registry.ts",
     "server": "yarn workspace @ki-cl/color-swatches-server run dev",
     "start": "yarn run development",
     "typecheck": "yarn workspace @ki-cl/color-swatches run typecheck && yarn workspace @ki-cl/color-swatches-server run typecheck",
     "types": "yarn workspace @ki-cl/color-swatches run types",
-    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/Scripts/color-swatches.ts"
+    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/scripts/color-swatches.ts"
   },
   "author": "Keni Lam",
   "license": "MIT",

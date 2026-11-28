@@ -1,4 +1,4 @@
-import type { ProviderAttempt } from 'server/AI/failover.js';
+import type { ProviderAttempt } from 'server/ai/failover.js';
 import type { GeneratedVideo, LoopOptions } from './types.js';
 import {
   generateLoopGemini,

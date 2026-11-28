@@ -1,12 +1,12 @@
 import * as v from 'valibot';
 
-import { runProviderFailover, UnusableReplyError } from 'server/AI/failover.js';
-import { buildWideImageProviders } from 'server/AI/image/index.js';
-import { parseModelList } from 'server/AI/modelList.js';
-import type { GeneratedImage } from 'server/AI/image/types.js';
-import { buildVisionProviders } from 'server/AI/vision/index.js';
-import { imageContentType } from 'server/helpers/imageFormat.js';
-import { parseModelJson } from 'server/helpers/parseModelJson.js';
+import { runProviderFailover, UnusableReplyError } from 'server/ai/failover.js';
+import { buildWideImageProviders } from 'server/ai/image/index.js';
+import { parseModelList } from 'server/ai/model-list.js';
+import type { GeneratedImage } from 'server/ai/image/types.js';
+import { buildVisionProviders } from 'server/ai/vision/index.js';
+import { imageContentType } from 'server/helpers/image-format.js';
+import { parseModelJson } from 'server/helpers/parse-model-json.js';
 import type { Description } from './describe.js';
 import { SCORE, stillPrompt } from './prompt.js';
 
