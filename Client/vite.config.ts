@@ -54,7 +54,7 @@ export default defineConfig(({ command, mode }) => {
           './client': './src/client/index.tsx',
           './preview': './src/preview/index.tsx',
         },
-        // The same paths Ki.CL loads them from, so one build works in both.
+        // Where the standalone page mounts them; inside Ki.CL, Ki.CL points them at its own addresses.
         remotes: {
           design: {
             type: 'module',
