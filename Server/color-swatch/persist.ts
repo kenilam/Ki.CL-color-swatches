@@ -9,21 +9,23 @@ export const readStored = storage.read;
 
 type Props = Pick<ColorSwatchResult, 'id'> & { buffer: Buffer };
 
-function nameOf({ id, buffer }: Props, extension: ReturnType<typeof imageExtension>) {
+type File = Props & {
+  extension: ReturnType<typeof imageExtension>;
+  contentType: ReturnType<typeof imageContentType>;
+};
+
+// Named after its bytes, so a URL never changes what it shows.
+const save = ({ id, buffer, extension, contentType }: File) => {
   const digest = createHash('sha256').update(buffer).digest('hex').slice(0, 12);
 
-  return `${id}-${digest}.${extension}`;
-}
+  return storage.save({ name: `${id}-${digest}.${extension}`, data: buffer, contentType });
+};
 
-export async function persistStill(props: Props) {
-  return storage.save({ name: nameOf(props, imageExtension(props.buffer)), data: props.buffer, contentType: imageContentType(props.buffer) });
-}
+export const persistStill = (props: Props) =>
+  save({ ...props, extension: imageExtension(props.buffer), contentType: imageContentType(props.buffer) });
 
 // Gemini's film as it came, kept so its sound can be cleaned again with other settings.
-export async function persistOriginal(props: Props) {
-  return storage.save({ name: nameOf({ ...props, id: `${props.id}-original` }, 'mp4'), data: props.buffer, contentType: 'video/mp4' });
-}
+export const persistOriginal = (props: Props) =>
+  save({ ...props, id: `${props.id}-original`, extension: 'mp4', contentType: 'video/mp4' });
 
-export async function persistVideo(props: Props) {
-  return storage.save({ name: nameOf(props, 'mp4'), data: props.buffer, contentType: 'video/mp4' });
-}
+export const persistVideo = (props: Props) => save({ ...props, extension: 'mp4', contentType: 'video/mp4' });
