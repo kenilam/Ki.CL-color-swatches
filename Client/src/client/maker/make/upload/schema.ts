@@ -4,10 +4,7 @@ import * as v from 'valibot';
 import type { TFunction } from 'design/hooks';
 
 // Constants
-import {
-  MAX_FILE_BYTES,
-  MAX_FILE_SIZE,
-} from 'color-swatches/client/constants';
+import { MAX_FILE_BYTES, MAX_FILE_SIZE } from 'color-swatches/client/constants';
 
 const uploadSchema = (t: TFunction<'color-swatches'>) =>
   v.object({

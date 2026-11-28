@@ -11,7 +11,7 @@ import { useResponsive, useTranslation } from 'design/hooks';
 import { useCard } from 'color-swatches/client/use-card';
 
 // Context
-import { useFilm } from 'color-swatches/client/film/context';
+import { useFilm } from 'color-swatches/film/context';
 
 // Busy while the film is still being made, then pauses and plays it.
 const Play: React.FunctionComponent = () => {

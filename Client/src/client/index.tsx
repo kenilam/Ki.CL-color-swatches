@@ -9,7 +9,7 @@ import { Card } from './card';
 import { Home } from './home';
 
 // Ki.CL loads it by this name, and mounts it wherever it likes.
-const Experiment: React.FunctionComponent = () => {
+const ColorSwatches: React.FunctionComponent = () => {
   return (
     <Provider>
       <Routes>
@@ -20,4 +20,4 @@ const Experiment: React.FunctionComponent = () => {
   );
 };
 
-export { Experiment };
+export { ColorSwatches };

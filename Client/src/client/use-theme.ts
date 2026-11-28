@@ -3,7 +3,7 @@ import { skipToken, useQuery } from '@apollo/client/react';
 import { Kicl_ColorSwatchDocument } from 'color-swatches/generated/graphql';
 
 // Helpers
-import { isLight } from './color';
+import { isLight } from 'color-swatches/color';
 
 const useTheme = (id: string | null) => {
   const { data } = useQuery(

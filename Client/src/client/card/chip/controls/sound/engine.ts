@@ -4,7 +4,7 @@ import { chordOf, melodyOf, type Tone as Settings } from './scale';
 import { voicesOf } from './voices';
 
 // Constants
-import { TONE_LEVEL } from 'color-swatches/client/constants';
+import { TONE_LEVEL } from 'color-swatches/constants';
 
 const FADE_SECONDS = 1.5;
 

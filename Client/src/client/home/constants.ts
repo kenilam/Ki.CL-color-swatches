@@ -1,4 +1,4 @@
-import { CLASS_NAME as VIEW } from 'color-swatches/client/constants';
+import { CLASS_NAME as VIEW } from 'color-swatches/constants';
 
 const CLASS_NAME = `${VIEW}__home`;
 

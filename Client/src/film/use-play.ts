@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useFilm } from './context';
 
 // Constants
-import { FILM_SHARE, TONE_LEVEL } from 'color-swatches/client/constants';
+import { FILM_SHARE, TONE_LEVEL } from 'color-swatches/constants';
 
 // A share of the tone's level, so the film's sound sits under it.
 const VOLUME = FILM_SHARE * 10 ** (TONE_LEVEL / 20);

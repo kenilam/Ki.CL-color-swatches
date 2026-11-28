@@ -7,7 +7,7 @@ import { Spinner } from 'design/components';
 import { Navigate } from 'design/router';
 
 // Hooks
-import { usePreset } from 'color-swatches/client/use-preset';
+import { usePreset } from 'color-swatches/use-preset';
 
 // Partials
 import { Empty } from './empty';

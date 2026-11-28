@@ -8,7 +8,7 @@ import { Frame, Layout } from 'design/components';
 
 // Partials
 import { Back } from 'color-swatches/client/back';
-import { Provider as FilmProvider } from 'color-swatches/client/film/context';
+import { Provider as FilmProvider } from 'color-swatches/film/context';
 import { Maker } from 'color-swatches/client/maker';
 import { Open } from 'color-swatches/client/open';
 import { Article } from './article';
