@@ -57,7 +57,8 @@
           }
         ]
       }
-    ]
+    ],
+    "import/no-default-export": "error"
   },
   "overrides": [
     {
