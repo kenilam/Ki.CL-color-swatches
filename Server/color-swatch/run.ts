@@ -88,7 +88,7 @@ export async function makeColorSwatch(id: Types.ObjectId): Promise<void> {
         }),
     ]);
 
-    await save(id, { stage: ColorSwatchStage.Animating, still: await persistStill(String(id), still.buffer) });
+    await save(id, { stage: ColorSwatchStage.Animating, still: await persistStill({ id: String(id), buffer: still.buffer }) });
 
     const { audio, original, video } = await makeFilm(String(id), still.buffer, description);
 

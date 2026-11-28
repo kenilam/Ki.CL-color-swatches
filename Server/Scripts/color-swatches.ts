@@ -87,7 +87,7 @@ async function resound(ids: string[]): Promise<void> {
 
   for (const colorSwatch of colorSwatches) {
     const film = await encodeSound(await readStored(String(colorSwatch.original)));
-    const video = await persistVideo(String(colorSwatch._id), film.buffer);
+    const video = await persistVideo({ id: String(colorSwatch._id), buffer: film.buffer });
 
     await ColorSwatches.updateOne({ _id: colorSwatch._id }, { audio: film.audio, video });
     console.log(`${colorSwatch.hex} "${colorSwatch.name}" has its sound cleaned again ${film.audio ? 'with' : 'without'} sound: ${video}`);
