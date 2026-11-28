@@ -18,7 +18,9 @@ const useColorSwatch = () => {
 
   useSubscription(Kicl_ColorSwatchUpdatedDocument, {
     onData: ({ client, data: { data: pushed } }) => {
-      if (pushed?.colorSwatchUpdated?.status !== 'READY') {
+      const status = pushed?.colorSwatchUpdated?.status;
+
+      if (!status || status === 'MAKING') {
         return;
       }
 
