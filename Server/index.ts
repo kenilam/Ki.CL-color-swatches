@@ -8,17 +8,15 @@ import { ApolloServer } from '@apollo/server';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { expressMiddleware } from '@as-integrations/express5';
 import express from 'express';
-import { execute, subscribe } from 'graphql';
-import { useServer } from 'graphql-ws/use/ws';
-import { WebSocketServer } from 'ws';
 
 import { runColorSwatchTask } from './color-swatch/task.js';
-import { connect } from './database.js';
-import { languagesFor, withAcceptLanguages } from './language.js';
+import * as database from './database.js';
+import * as language from './language.js';
 import { precompressed } from './precompressed.js';
 import { schema, type Context } from './schema.js';
-import { FILES_PATH, serveFile } from './storage.js';
-import { runsRoute } from './tasks/index.js';
+import * as sockets from './sockets.js';
+import * as storage from './storage/index.js';
+import * as tasks from './tasks/index.js';
 import { ownerOf } from './visitor.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,21 +27,7 @@ const MOUNT = '/experiments/color-swatches';
 
 const app = express();
 const httpServer = createServer(app);
-const sockets = new WebSocketServer({ server: httpServer, path: '/api' });
-
-// A socket's operations run in the languages its opening request asked for, so names come back in them.
-const cleanup = useServer<Record<string, unknown>, { acceptLanguages: string[] }>(
-  {
-    schema,
-    context: async ({ connectionParams, extra }): Promise<Context & { acceptLanguages: string[] }> => ({
-      owner: ownerOf(extra.request.headers.cookie ?? (typeof connectionParams?.cookie === 'string' ? connectionParams.cookie : undefined)),
-      acceptLanguages: await languagesFor(extra.request.headers['accept-language']),
-    }),
-    execute: (args) => withAcceptLanguages((args.contextValue as { acceptLanguages: string[] }).acceptLanguages, () => execute(args)),
-    subscribe: (args) => withAcceptLanguages((args.contextValue as { acceptLanguages: string[] }).acceptLanguages, () => subscribe(args)),
-  },
-  sockets,
-);
+const cleanup = sockets.listen(httpServer);
 
 const server = new ApolloServer<Context>({
   schema,
@@ -55,7 +39,7 @@ const server = new ApolloServer<Context>({
 });
 
 async function start() {
-  await connect();
+  await database.connect();
   await server.start();
 
   app.use(
@@ -63,17 +47,17 @@ async function start() {
     express.json({ limit: '12mb' }),
     // After the body parser, which calls next() from a stream callback outside this context.
     async (request, _response, next) => {
-      withAcceptLanguages(await languagesFor(request.headers['accept-language']), next);
+      language.within(await language.accepted(request.headers['accept-language']), next);
     },
     expressMiddleware(server, {
       context: async ({ req }): Promise<Context> => ({ owner: ownerOf(req.headers.cookie) }),
     }),
   );
 
-  app.use('/internal/runs', runsRoute({ 'color-swatch': runColorSwatchTask }));
+  app.use('/internal/runs', tasks.route({ 'color-swatch': runColorSwatchTask }));
 
-  app.get(`${FILES_PATH}:name`, serveFile);
-  app.head(`${FILES_PATH}:name`, serveFile);
+  app.get(`${storage.FILES_PATH}:name`, storage.serve);
+  app.head(`${storage.FILES_PATH}:name`, storage.serve);
 
   app.use(
     `${MOUNT}/client`,

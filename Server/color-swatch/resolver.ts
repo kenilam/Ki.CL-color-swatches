@@ -3,15 +3,11 @@ import { mongo, Types } from 'mongoose';
 
 import type { Context } from 'server/schema.js';
 import { ColorSwatches } from 'server/models.js';
-import {
-  BadUserInput,
-  TooManyRequests,
-  Unauthenticated,
-} from 'server/errors.js';
+import * as errors from 'server/errors.js';
 import { startingWith } from 'server/helpers/startingWith.js';
 import { ColorSwatchSource, ColorSwatchStatus } from 'server/types.js';
 import { nameFor } from './name.js';
-import { joinColorSwatch } from './notify.js';
+import * as notify from './notify.js';
 import { COLOR_SWATCH_UPDATED, colorSwatchPubSub } from './pubsub.js';
 import { allowanceFor, assertWithinQuota } from './quota.js';
 import { recoverStalled } from './recover.js';
@@ -25,7 +21,7 @@ const LIST = 500;
 function requireOwner(context: Context): string {
   const owner = context.owner;
   if (!owner) {
-    throw Unauthenticated();
+    throw errors.Unauthenticated();
   }
   return owner;
 }
@@ -33,7 +29,7 @@ function requireOwner(context: Context): string {
 // A second run for the same caller trips the one-at-a-time index.
 function busyOnDuplicate(error: unknown): never {
   if (error instanceof mongo.MongoServerError && error.code === 11000) {
-    throw TooManyRequests('busy');
+    throw errors.TooManyRequests({ reason: 'busy' });
   }
   throw error;
 }
@@ -121,7 +117,7 @@ export default {
       const bytes = Buffer.from(file.data, 'base64');
 
       if (bytes.length === 0) {
-        throw BadUserInput('empty');
+        throw errors.BadUserInput({ reason: 'empty' });
       }
 
       return upload(owner, bytes).catch(busyOnDuplicate);
@@ -136,7 +132,7 @@ export default {
 
       if (existing && existing.status !== ColorSwatchStatus.Failed) {
         if (existing.status === ColorSwatchStatus.Making) {
-          await joinColorSwatch(owner, toResult(existing));
+          await notify.join(owner, toResult(existing));
         }
 
         return toResult(existing);
@@ -153,7 +149,7 @@ export default {
         withFilter(
           (_parent, _args, context?: Context) => {
             if (!context) {
-              throw Unauthenticated();
+              throw errors.Unauthenticated();
             }
             requireOwner(context);
             return colorSwatchPubSub.asyncIterableIterator(COLOR_SWATCH_UPDATED);

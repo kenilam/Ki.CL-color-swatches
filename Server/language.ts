@@ -1,13 +1,9 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import type { IncomingHttpHeaders } from 'node:http';
 
 import { GoogleAuth } from 'google-auth-library';
 
-/**
- * Languages come from Ki.CL-i18n, which owns them. This service asks its
- * internal routes and keeps each answer for a minute; it never reads the
- * language collections. When Ki.CL-i18n can't answer, a request is in English
- * and that answer isn't kept.
- */
+// Ki.CL-i18n owns the languages; each answer is kept for a minute, and a failed one gives English and isn't kept.
 
 export const SOURCE = 'en-US';
 
@@ -20,12 +16,12 @@ const storage = new AsyncLocalStorage<string[]>();
 const answers = new Map<string, { value: unknown; at: number }>();
 let auth: GoogleAuth | undefined;
 
-async function ask<T>(path: string, headers: Record<string, string> = {}): Promise<T | undefined> {
+async function ask<T>(path: `/internal/${string}`, init: RequestInit = {}): Promise<T | undefined> {
   if (!I18N_URL) {
     return undefined;
   }
 
-  const key = `${path}|${JSON.stringify(headers)}`;
+  const key = `${path}|${JSON.stringify(init.headers ?? {})}`;
   const kept = answers.get(key);
 
   if (kept && Date.now() - kept.at < TTL_MS) {
@@ -33,14 +29,16 @@ async function ask<T>(path: string, headers: Record<string, string> = {}): Promi
   }
 
   try {
+    const headers = new Headers(init.headers);
+
     if (I18N_URL.startsWith('https://')) {
       auth ??= new GoogleAuth();
       const client = await auth.getIdTokenClient(AUDIENCE);
 
-      headers = { ...headers, 'X-Serverless-Authorization': `Bearer ${await client.idTokenProvider.fetchIdToken(AUDIENCE)}` };
+      headers.set('X-Serverless-Authorization', `Bearer ${await client.idTokenProvider.fetchIdToken(AUDIENCE)}`);
     }
 
-    const response = await fetch(`${I18N_URL}${path}`, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const response = await fetch(`${I18N_URL}${path}`, { ...init, headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
 
     if (!response.ok) {
       throw new Error(`Ki.CL-i18n answered ${response.status}`);
@@ -56,24 +54,22 @@ async function ask<T>(path: string, headers: Record<string, string> = {}): Promi
   }
 }
 
-/** Every language the site is translated into, complete or not; none when Ki.CL-i18n can't answer. */
-export async function localeTags(): Promise<string[]> {
+export async function locales(): Promise<string[]> {
   return (await ask<{ locales: string[] }>('/internal/locales'))?.locales ?? [];
 }
 
-/** The languages a visitor's Accept-Language header means, best first, `en-US` last. */
-export async function languagesFor(header: string | undefined): Promise<string[]> {
+export async function accepted(header: IncomingHttpHeaders['accept-language']): Promise<string[]> {
   if (!header) {
     return [SOURCE];
   }
 
-  return (await ask<{ acceptLanguages: string[] }>('/internal/accept-language', { 'Accept-Language': header }))?.acceptLanguages ?? [SOURCE];
+  return (await ask<{ acceptLanguages: string[] }>('/internal/accept-language', { headers: { 'Accept-Language': header } }))?.acceptLanguages ?? [SOURCE];
 }
 
-export function currentAcceptLanguages(): string[] {
+export function current(): string[] {
   return storage.getStore() ?? [SOURCE];
 }
 
-export function withAcceptLanguages<T>(languages: string[], run: () => T): T {
+export function within<T>(languages: string[], run: () => T): T {
   return storage.run(languages, run);
 }

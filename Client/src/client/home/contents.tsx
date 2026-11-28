@@ -13,7 +13,7 @@ import { usePreset } from 'color-swatches/client/use-preset';
 import { Empty } from './empty';
 
 // Constants
-import { usePath } from 'color-swatches/client/base';
+import { usePath } from 'color-swatches/client/context';
 
 const Contents: React.FunctionComponent = () => {
   const toPath = usePath();

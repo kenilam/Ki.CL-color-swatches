@@ -1,5 +1,5 @@
 import { ColorSwatches } from 'server/models.js';
-import { TooManyRequests } from 'server/errors.js';
+import * as errors from 'server/errors.js';
 import { ColorSwatchStatus } from 'server/types.js';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -41,14 +41,14 @@ export async function assertWithinQuota(startedBy: string): Promise<void> {
   const allowance = await allowanceFor(startedBy);
 
   if (allowance.busy) {
-    throw TooManyRequests('busy');
+    throw errors.TooManyRequests({ reason: 'busy' });
   }
 
   if (allowance.nextAllowedAt) {
-    throw TooManyRequests('too_soon');
+    throw errors.TooManyRequests({ reason: 'too_soon' });
   }
 
   if (allowance.remaining <= 0) {
-    throw TooManyRequests('limit');
+    throw errors.TooManyRequests({ reason: 'limit' });
   }
 }

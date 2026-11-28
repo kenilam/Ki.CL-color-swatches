@@ -2,19 +2,19 @@ import * as v from 'valibot';
 
 import { runProviderFailover, UnusableReplyError } from 'server/AI/failover.js';
 import { buildTextChatProviders } from 'server/AI/text/index.js';
-import { currentAcceptLanguages, localeTags, SOURCE } from 'server/language.js';
+import * as language from 'server/language.js';
 import { parseModelJson } from 'server/helpers/parseModelJson.js';
 import type { ColorSwatchResult } from './result.js';
 
-const ENGLISH = new Intl.Locale(SOURCE).language;
+const ENGLISH = new Intl.Locale(language.SOURCE).language;
 
-const isEnglish = (language: string) => new Intl.Locale(language).language === ENGLISH;
+const isEnglish = (tag: string) => new Intl.Locale(tag).language === ENGLISH;
 
 const NamesSchema = v.record(v.string(), v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(60)));
 
 // Translated once while it's made: a picked color is shared, and asking per read would put a model call behind every list.
 export async function translateNames(name: string): Promise<Record<string, string>> {
-  const languages = (await localeTags()).filter((language) => !isEnglish(language));
+  const languages = (await language.locales()).filter((tag) => !isEnglish(tag));
 
   if (!languages.length) {
     return {};
@@ -43,9 +43,9 @@ export async function translateNames(name: string): Promise<Record<string, strin
           throw new UnusableReplyError(`The names of "${name}" could not be read`);
         }
 
-        return Object.fromEntries(languages.flatMap((language) => {
-          const translated = parsed.output[language];
-          return translated ? [[language, translated]] : [];
+        return Object.fromEntries(languages.flatMap((tag) => {
+          const translated = parsed.output[tag];
+          return translated ? [[tag, translated]] : [];
         }));
       },
     })),
@@ -54,11 +54,11 @@ export async function translateNames(name: string): Promise<Record<string, strin
 }
 
 export function nameFor({ name, names }: ColorSwatchResult): string | null {
-  const [language = SOURCE] = currentAcceptLanguages();
+  const [tag = language.SOURCE] = language.current();
 
-  if (!name || isEnglish(language)) {
+  if (!name || isEnglish(tag)) {
     return name;
   }
 
-  return names[language] ?? name;
+  return names[tag] ?? name;
 }

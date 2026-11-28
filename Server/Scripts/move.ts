@@ -16,7 +16,8 @@ import 'server/environment.js';
 
 import mongoose from 'mongoose';
 
-import { FILES_PATH } from 'server/storage.js';
+import * as database from 'server/database.js';
+import * as storage from 'server/storage/index.js';
 
 const OLD_FILES = /^\/assets\/[^/]+\/swatch\//;
 const FILE_FIELDS = ['still', 'video', 'original'] as const;
@@ -24,7 +25,7 @@ const FILE_FIELDS = ['still', 'video', 'original'] as const;
 async function run(): Promise<void> {
   const write = process.argv.includes('--write');
 
-  await mongoose.connect(process.env.MONGODB_ATLAS_URI ?? '', { dbName: process.env.MONGODB_DATABASE || 'test' });
+  await database.connect();
 
   const { db } = mongoose.connection;
 
@@ -40,7 +41,7 @@ async function run(): Promise<void> {
       FILE_FIELDS.flatMap((field) => {
         const path = record[field];
 
-        return typeof path === 'string' && OLD_FILES.test(path) ? [[field, path.replace(OLD_FILES, FILES_PATH)]] : [];
+        return typeof path === 'string' && OLD_FILES.test(path) ? [[field, path.replace(OLD_FILES, storage.FILES_PATH)]] : [];
       }),
     );
 

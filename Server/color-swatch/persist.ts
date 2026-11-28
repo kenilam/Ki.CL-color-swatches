@@ -1,25 +1,31 @@
 import { createHash } from 'node:crypto';
 
 import { imageContentType, imageExtension } from 'server/helpers/imageFormat.js';
-import { store } from 'server/storage.js';
+import * as storage from 'server/storage/index.js';
 
-export { readStored } from 'server/storage.js';
+import type { ColorSwatchResult } from './result.js';
 
-function nameOf(id: string, buffer: Buffer, extension: string): string {
+export const readStored = storage.read;
+
+type Props = Pick<ColorSwatchResult, 'id'> & { buffer: Buffer };
+
+type File = Props & {
+  extension: ReturnType<typeof imageExtension>;
+  contentType: ReturnType<typeof imageContentType>;
+};
+
+// Named after its bytes, so a URL never changes what it shows.
+const save = ({ id, buffer, extension, contentType }: File) => {
   const digest = createHash('sha256').update(buffer).digest('hex').slice(0, 12);
 
-  return `${id}-${digest}.${extension}`;
-}
+  return storage.save({ name: `${id}-${digest}.${extension}`, data: buffer, contentType });
+};
 
-export async function persistStill(id: string, buffer: Buffer): Promise<string> {
-  return store(nameOf(id, buffer, imageExtension(buffer)), buffer, imageContentType(buffer));
-}
+export const persistStill = (props: Props) =>
+  save({ ...props, extension: imageExtension(props.buffer), contentType: imageContentType(props.buffer) });
 
 // Gemini's film as it came, kept so its sound can be cleaned again with other settings.
-export async function persistOriginal(id: string, buffer: Buffer): Promise<string> {
-  return store(nameOf(`${id}-original`, buffer, 'mp4'), buffer, 'video/mp4');
-}
+export const persistOriginal = (props: Props) =>
+  save({ ...props, id: `${props.id}-original`, extension: 'mp4', contentType: 'video/mp4' });
 
-export async function persistVideo(id: string, buffer: Buffer): Promise<string> {
-  return store(nameOf(id, buffer, 'mp4'), buffer, 'video/mp4');
-}
+export const persistVideo = (props: Props) => save({ ...props, extension: 'mp4', contentType: 'video/mp4' });

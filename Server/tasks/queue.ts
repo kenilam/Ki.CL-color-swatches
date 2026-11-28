@@ -1,6 +1,6 @@
 import { CloudTasksClient } from '@google-cloud/tasks';
 
-import { currentAcceptLanguages } from 'server/language.js';
+import * as language from 'server/language.js';
 
 export type Run = 'color-swatch';
 
@@ -19,7 +19,7 @@ function queueConfig() {
   return queue && url && serviceAccountEmail ? { queue, url, serviceAccountEmail } : null;
 }
 
-export function runsQueued(): boolean {
+export function queued(): boolean {
   return queueConfig() !== null;
 }
 
@@ -30,7 +30,7 @@ export function runsQueued(): boolean {
  * development, it runs in this process. Either way it keeps the request's
  * languages.
  */
-export async function runLater(
+export async function later(
   run: Run,
   payload: RunPayload,
   here: () => Promise<void>,
@@ -46,7 +46,7 @@ export async function runLater(
 
   client ??= new CloudTasksClient();
 
-  const body = { ...payload, acceptLanguages: currentAcceptLanguages() };
+  const body = { ...payload, acceptLanguages: language.current() };
 
   await client.createTask({
     parent: config.queue,

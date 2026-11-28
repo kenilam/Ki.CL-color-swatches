@@ -37,7 +37,7 @@ export async function makeFilm(
     return { buffer: made.buffer, audio: false };
   });
 
-  const [original, video] = await Promise.all([persistOriginal(id, made.buffer), persistVideo(id, film.buffer)]);
+  const [original, video] = await Promise.all([persistOriginal({ id, buffer: made.buffer }), persistVideo({ id, buffer: film.buffer })]);
 
   return { audio: film.audio, original, video };
 }

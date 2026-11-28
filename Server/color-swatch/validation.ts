@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { BadUserInput } from 'server/errors.js';
+import * as errors from 'server/errors.js';
 
 export const MAX_FILE_BYTES = 8 * 1024 * 1024;
 export const MAX_FILE_SIZE = '8 MB';
@@ -25,7 +25,7 @@ export function validate<T extends v.GenericSchema>(schema: T, input: unknown): 
   if (!result.success) {
     const reason = result.issues[0]?.message ?? 'invalid';
 
-    throw BadUserInput(reason, reason === 'too_large' ? { size: MAX_FILE_SIZE } : undefined);
+    throw errors.BadUserInput({ reason, ...(reason === 'too_large' ? { size: MAX_FILE_SIZE } : {}) });
   }
 
   return result.output;
