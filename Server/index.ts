@@ -35,11 +35,13 @@ const server = new ApolloServer<Context>({
   plugins: [
     ApolloServerPluginDrainHttpServer({ httpServer }),
     {
-      serverWillStart: async () => ({
-        drainServer: async () => {
-          await cleanup.dispose();
-        },
-      }),
+      serverWillStart: async () => {
+        return {
+          drainServer: async () => {
+            await cleanup.dispose();
+          },
+        };
+      },
     },
   ],
 });
@@ -59,9 +61,11 @@ async function start() {
       );
     },
     expressMiddleware(server, {
-      context: async ({ req }): Promise<Context> => ({
-        owner: ownerOf(req.headers.cookie),
-      }),
+      context: async ({ req }): Promise<Context> => {
+        return {
+          owner: ownerOf(req.headers.cookie),
+        };
+      },
     })
   );
 

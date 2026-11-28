@@ -36,30 +36,32 @@ const Field: React.FunctionComponent = () => {
     <FormField
       control={control}
       name='hex'
-      render={({ field: { onChange, value } }) => (
-        <FormItem
-          className={classNames(
-            FIELD,
-            'kicl-padding-block-narrow',
-            'kicl-position-sticky',
-            'kicl-stuck-line-end',
-            'kicl-z-index-raised'
-          )}
-        >
-          <FormLabel>{t('label', { context: 'color' })}</FormLabel>
-          <FormControl>
-            <ColorPicker
-              onValueChange={(hex) => {
-                onChange(hex);
-                nearest(hex);
-              }}
-              presentation='widget'
-              value={value}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
+      render={({ field: { onChange, value } }) => {
+        return (
+          <FormItem
+            className={classNames(
+              FIELD,
+              'kicl-padding-block-narrow',
+              'kicl-position-sticky',
+              'kicl-stuck-line-end',
+              'kicl-z-index-raised'
+            )}
+          >
+            <FormLabel>{t('label', { context: 'color' })}</FormLabel>
+            <FormControl>
+              <ColorPicker
+                onValueChange={(hex) => {
+                  onChange(hex);
+                  nearest(hex);
+                }}
+                presentation='widget'
+                value={value}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        );
+      }}
     />
   );
 };

@@ -67,7 +67,9 @@ const usePlay = (src?: string | null, audio?: boolean) => {
       return;
     }
 
-    void video.play().catch(() => undefined);
+    void video.play().catch(() => {
+      return undefined;
+    });
   }, [audio, muted, paused, src]);
 
   return ref;

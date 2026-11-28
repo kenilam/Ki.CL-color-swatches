@@ -19,8 +19,9 @@ const createEngine = async (tone: Settings) => {
     type: 'pink',
     volume: breath ? -34 : -Infinity,
   }).connect(filter);
-  const toFrequency = (midi: number) =>
-    Tone.Frequency(midi, 'midi').toFrequency();
+  const toFrequency = (midi: number) => {
+    return Tone.Frequency(midi, 'midi').toFrequency();
+  };
   let step = 0;
 
   bed.set({ volume: -14 }).connect(filter);

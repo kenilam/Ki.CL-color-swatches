@@ -24,10 +24,9 @@ const FilmProvider: React.FunctionComponent<PropsWithChildren> = ({
   const [loading, setLoading] = useState(true);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
-  const value = useMemo(
-    () => ({ loading, muted, paused, setLoading, setMuted, setPaused }),
-    [loading, muted, paused]
-  );
+  const value = useMemo(() => {
+    return { loading, muted, paused, setLoading, setMuted, setPaused };
+  }, [loading, muted, paused]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 };

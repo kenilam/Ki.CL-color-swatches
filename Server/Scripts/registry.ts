@@ -72,17 +72,26 @@ function unprefixedRootFields(): string[] {
     .filter(
       (
         definition
-      ): definition is ObjectTypeDefinitionNode | ObjectTypeExtensionNode =>
-        (definition.kind === 'ObjectTypeDefinition' ||
-          definition.kind === 'ObjectTypeExtension') &&
-        ROOT_TYPES.includes(definition.name.value)
+      ): definition is ObjectTypeDefinitionNode | ObjectTypeExtensionNode => {
+        return (
+          (definition.kind === 'ObjectTypeDefinition' ||
+            definition.kind === 'ObjectTypeExtension') &&
+          ROOT_TYPES.includes(definition.name.value)
+        );
+      }
     )
-    .flatMap((definition) =>
-      (definition.fields ?? [])
-        .map((field) => field.name.value)
-        .filter((field) => !field.startsWith(PREFIX))
-        .map((field) => `${definition.name.value}.${field}`)
-    );
+    .flatMap((definition) => {
+      return (definition.fields ?? [])
+        .map((field) => {
+          return field.name.value;
+        })
+        .filter((field) => {
+          return !field.startsWith(PREFIX);
+        })
+        .map((field) => {
+          return `${definition.name.value}.${field}`;
+        });
+    });
 }
 
 async function publishedRecords(bucket: string): Promise<ServiceRecord[]> {
@@ -91,16 +100,19 @@ async function publishedRecords(bucket: string): Promise<ServiceRecord[]> {
     .getFiles({ prefix: FOLDER });
   const records = await Promise.all(
     files
-      .filter((file) => file.name.endsWith('.json'))
-      .map(
-        async (file) =>
-          JSON.parse(
-            (await file.download())[0].toString('utf8')
-          ) as ServiceRecord
-      )
+      .filter((file) => {
+        return file.name.endsWith('.json');
+      })
+      .map(async (file) => {
+        return JSON.parse(
+          (await file.download())[0].toString('utf8')
+        ) as ServiceRecord;
+      })
   );
 
-  return records.filter((record) => record.name !== NAME);
+  return records.filter((record) => {
+    return record.name !== NAME;
+  });
 }
 
 async function check(bucket: string): Promise<void> {
@@ -117,21 +129,33 @@ async function check(bucket: string): Promise<void> {
     [
       ...others,
       { name: NAME, url: `https://${NAME}.invalid/graphql`, sdl },
-    ].map((record) => ({
-      name: record.name,
-      url: record.url,
-      typeDefs: parse(record.sdl),
-    }))
+    ].map((record) => {
+      return {
+        name: record.name,
+        url: record.url,
+        typeDefs: parse(record.sdl),
+      };
+    })
   );
 
   if (result.errors?.length) {
     throw new Error(
-      `Composition failed:\n${result.errors.map((error) => `- ${error.message}`).join('\n')}`
+      `Composition failed:\n${result.errors
+        .map((error) => {
+          return `- ${error.message}`;
+        })
+        .join('\n')}`
     );
   }
 
   console.log(
-    `${NAME} composes with ${others.map((record) => record.name).join(', ') || 'no other service'}.`
+    `${NAME} composes with ${
+      others
+        .map((record) => {
+          return record.name;
+        })
+        .join(', ') || 'no other service'
+    }.`
   );
 }
 

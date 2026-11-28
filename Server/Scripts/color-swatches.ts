@@ -39,12 +39,16 @@ async function examples(database: string, hexes: string[]): Promise<void> {
   if (
     !hexes.length ||
     hexes.length > MAX_EXAMPLES ||
-    !hexes.every((hex) => HEX.test(hex))
+    !hexes.every((hex) => {
+      return HEX.test(hex);
+    })
   ) {
     throw new Error(USAGE);
   }
 
-  const wanted = hexes.map((hex) => hex.toUpperCase());
+  const wanted = hexes.map((hex) => {
+    return hex.toUpperCase();
+  });
   const ready = await ColorSwatches.find({
     source: ColorSwatchSource.Pick,
     status: ColorSwatchStatus.Ready,
@@ -52,9 +56,11 @@ async function examples(database: string, hexes: string[]): Promise<void> {
   })
     .select('hex')
     .lean();
-  const missing = wanted.filter(
-    (hex) => !ready.some((colorSwatch) => colorSwatch.hex === hex)
-  );
+  const missing = wanted.filter((hex) => {
+    return !ready.some((colorSwatch) => {
+      return colorSwatch.hex === hex;
+    });
+  });
 
   if (missing.length) {
     throw new Error(
@@ -143,9 +149,15 @@ async function resound(ids: string[]): Promise<void> {
 async function run(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   const commands: Record<string, () => Promise<void>> = {
-    examples: () => examples(mongoose.connection.name, rest),
-    refilm: () => refilm(rest),
-    resound: () => resound(rest),
+    examples: () => {
+      return examples(mongoose.connection.name, rest);
+    },
+    refilm: () => {
+      return refilm(rest);
+    },
+    resound: () => {
+      return resound(rest);
+    },
   };
 
   if (!command || !commands[command]) {
@@ -161,4 +173,6 @@ run()
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => {
+    return mongoose.disconnect();
+  });

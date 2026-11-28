@@ -38,21 +38,24 @@ const getTokenWarning = (env: Env) => {
     : null;
 };
 
-const getHeaders = (env: Env): Record<string, string> =>
-  env.KICL_CLIENT_TOKEN ? { [TOKEN_HEADER]: env.KICL_CLIENT_TOKEN } : {};
+const getHeaders = (env: Env): Record<string, string> => {
+  return env.KICL_CLIENT_TOKEN ? { [TOKEN_HEADER]: env.KICL_CLIENT_TOKEN } : {};
+};
 
 const getProxy = (env: Env): Record<string, ProxyOptions> => {
   const { api, design, i18n } = getTargets(env);
   const headers = getHeaders(env);
   const files = env.KICL_FILES_URL ? new URL(env.KICL_FILES_URL) : null;
 
-  const route = (target: string, extra?: ProxyOptions): ProxyOptions => ({
-    changeOrigin: true,
-    headers,
-    secure: true,
-    target,
-    ...extra,
-  });
+  const route = (target: string, extra?: ProxyOptions): ProxyOptions => {
+    return {
+      changeOrigin: true,
+      headers,
+      secure: true,
+      target,
+      ...extra,
+    };
+  };
 
   return {
     // The gateway: the session, and the graph over HTTP and WebSocket.
@@ -64,8 +67,9 @@ const getProxy = (env: Env): Record<string, ProxyOptions> => {
     ...(files
       ? {
           '/files/': route(files.origin, {
-            rewrite: (requested) =>
-              requested.replace(/^\/files/, files.pathname),
+            rewrite: (requested) => {
+              return requested.replace(/^\/files/, files.pathname);
+            },
           }),
         }
       : {}),

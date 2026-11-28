@@ -17,8 +17,11 @@ const usePathContext = () => {
   const toPath = useCallback(
     ({
       id,
-    }: Partial<Pick<ColorSwatchFieldsFragment, 'id'>> = {}): LinkProps['to'] =>
-      id ? `${base}/${id}` : base,
+    }: Partial<
+      Pick<ColorSwatchFieldsFragment, 'id'>
+    > = {}): LinkProps['to'] => {
+      return id ? `${base}/${id}` : base;
+    },
     [base]
   );
 

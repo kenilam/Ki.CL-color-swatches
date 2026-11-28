@@ -8,13 +8,22 @@ import type { ColorSwatchResult } from './result.js';
 
 const ENGLISH = new Intl.Locale(language.SOURCE).language;
 
-const isEnglish = (tag: string) => new Intl.Locale(tag).language === ENGLISH;
+const isEnglish = (tag: string) => {
+  return new Intl.Locale(tag).language === ENGLISH;
+};
 
-const NamesSchema = v.record(v.string(), v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(60)));
+const NamesSchema = v.record(
+  v.string(),
+  v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(60))
+);
 
 // Translated once while it's made: a picked color is shared, and asking per read would put a model call behind every list.
-export async function translateNames(name: string): Promise<Record<string, string>> {
-  const languages = (await language.locales()).filter((tag) => !isEnglish(tag));
+export async function translateNames(
+  name: string
+): Promise<Record<string, string>> {
+  const languages = (await language.locales()).filter((tag) => {
+    return !isEnglish(tag);
+  });
 
   if (!languages.length) {
     return {};
@@ -34,22 +43,31 @@ export async function translateNames(name: string): Promise<Record<string, strin
   });
 
   return runProviderFailover(
-    providers.map((provider) => ({
-      ...provider,
-      run: async () => {
-        const parsed = v.safeParse(NamesSchema, parseModelJson(await provider.run()));
+    providers.map((provider) => {
+      return {
+        ...provider,
+        run: async () => {
+          const parsed = v.safeParse(
+            NamesSchema,
+            parseModelJson(await provider.run())
+          );
 
-        if (!parsed.success) {
-          throw new UnusableReplyError(`The names of "${name}" could not be read`);
-        }
+          if (!parsed.success) {
+            throw new UnusableReplyError(
+              `The names of "${name}" could not be read`
+            );
+          }
 
-        return Object.fromEntries(languages.flatMap((tag) => {
-          const translated = parsed.output[tag];
-          return translated ? [[tag, translated]] : [];
-        }));
-      },
-    })),
-    'translation',
+          return Object.fromEntries(
+            languages.flatMap((tag) => {
+              const translated = parsed.output[tag];
+              return translated ? [[tag, translated]] : [];
+            })
+          );
+        },
+      };
+    }),
+    'translation'
   );
 }
 

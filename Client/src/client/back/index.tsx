@@ -12,7 +12,9 @@ type Handle = { back?: (props: { className: string }) => React.ReactNode };
 
 const Back: React.FunctionComponent = () => {
   const back = useMatches()
-    .map(({ handle }) => (handle as Handle | undefined)?.back)
+    .map(({ handle }) => {
+      return (handle as Handle | undefined)?.back;
+    })
     .findLast(Boolean);
 
   if (!back) {

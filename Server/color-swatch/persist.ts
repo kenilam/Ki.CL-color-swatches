@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 
-import { imageContentType, imageExtension } from 'server/helpers/imageFormat.js';
+import {
+  imageContentType,
+  imageExtension,
+} from 'server/helpers/imageFormat.js';
 import * as storage from 'server/storage/index.js';
 
 import type { ColorSwatchResult } from './result.js';
@@ -18,14 +21,31 @@ type File = Props & {
 const save = ({ id, buffer, extension, contentType }: File) => {
   const digest = createHash('sha256').update(buffer).digest('hex').slice(0, 12);
 
-  return storage.save({ name: `${id}-${digest}.${extension}`, data: buffer, contentType });
+  return storage.save({
+    name: `${id}-${digest}.${extension}`,
+    data: buffer,
+    contentType,
+  });
 };
 
-export const persistStill = (props: Props) =>
-  save({ ...props, extension: imageExtension(props.buffer), contentType: imageContentType(props.buffer) });
+export const persistStill = (props: Props) => {
+  return save({
+    ...props,
+    extension: imageExtension(props.buffer),
+    contentType: imageContentType(props.buffer),
+  });
+};
 
 // Gemini's film as it came, kept so its sound can be cleaned again with other settings.
-export const persistOriginal = (props: Props) =>
-  save({ ...props, id: `${props.id}-original`, extension: 'mp4', contentType: 'video/mp4' });
+export const persistOriginal = (props: Props) => {
+  return save({
+    ...props,
+    id: `${props.id}-original`,
+    extension: 'mp4',
+    contentType: 'video/mp4',
+  });
+};
 
-export const persistVideo = (props: Props) => save({ ...props, extension: 'mp4', contentType: 'video/mp4' });
+export const persistVideo = (props: Props) => {
+  return save({ ...props, extension: 'mp4', contentType: 'video/mp4' });
+};

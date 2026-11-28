@@ -4,21 +4,30 @@ import { CACHE_CONTROL, files, PREFIX } from './index.js';
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-function rangeOf(header: string | undefined, size: number): { start: number; end: number } | false | null {
+function rangeOf(
+  header: string | undefined,
+  size: number
+): { start: number; end: number } | false | null {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? '');
 
   if (!match || (!match[1] && !match[2])) {
     return null;
   }
 
-  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
-  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, size - Number(match[2]));
+  const end =
+    match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
 
   return start > end || start >= size ? false : { start, end };
 }
 
 // With ranges, since Safari asks for a film in parts.
-export async function serve(request: Request, response: Response): Promise<void> {
+export async function serve(
+  request: Request,
+  response: Response
+): Promise<void> {
   const name = String(request.params.name ?? '');
 
   if (!NAME.test(name)) {
@@ -52,7 +61,9 @@ export async function serve(request: Request, response: Response): Promise<void>
   }
 
   if (range) {
-    response.status(206).setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
+    response
+      .status(206)
+      .setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
     response.setHeader('Content-Length', range.end - range.start + 1);
   } else {
     response.setHeader('Content-Length', size);
@@ -65,6 +76,8 @@ export async function serve(request: Request, response: Response): Promise<void>
 
   file
     .createReadStream(range ? { start: range.start, end: range.end } : {})
-    .on('error', () => response.destroy())
+    .on('error', () => {
+      return response.destroy();
+    })
     .pipe(response);
 }

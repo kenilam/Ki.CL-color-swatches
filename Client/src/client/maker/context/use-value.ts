@@ -28,8 +28,8 @@ const useValue = () => {
   const [sending, setSending] = useState(false);
   const making = Boolean(data?.colorSwatchAllowance.busy);
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    return {
       busy: sending || making,
       mode,
       pending,
@@ -37,9 +37,8 @@ const useValue = () => {
       setMode,
       setPending,
       setSending,
-    }),
-    [making, mode, pending, pick, sending]
-  );
+    };
+  }, [making, mode, pending, pick, sending]);
 };
 
 export { useValue, type Mode, type PickValues };

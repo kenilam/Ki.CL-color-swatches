@@ -1,7 +1,9 @@
 // API
 import type { Kicl_ColorSwatchQuery } from 'color-swatches/generated/graphql';
 
-type Tone = NonNullable<NonNullable<Kicl_ColorSwatchQuery['colorSwatch']>['tone']>;
+type Tone = NonNullable<
+  NonNullable<Kicl_ColorSwatchQuery['colorSwatch']>['tone']
+>;
 
 const MODES = {
   DORIAN: [0, 2, 3, 5, 7, 9, 10],
@@ -27,10 +29,13 @@ const pitchOf = ({ mode, root }: Tone, degree: number) => {
 const chordOf = (tone: Tone, index: number) => {
   const degree = PROGRESSION[index % PROGRESSION.length];
 
-  return CHORD.map((step) => pitchOf(tone, degree + step));
+  return CHORD.map((step) => {
+    return pitchOf(tone, degree + step);
+  });
 };
 
-const melodyOf = (tone: Tone) =>
-  pitchOf(tone, 7 + Math.floor(Math.random() * 9));
+const melodyOf = (tone: Tone) => {
+  return pitchOf(tone, 7 + Math.floor(Math.random() * 9));
+};
 
 export { chordOf, melodyOf, type Tone };

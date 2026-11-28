@@ -32,6 +32,8 @@ const distanceOf = (from: string, to: string): number => {
 // Close enough to white to read as the chip's paper.
 const WHITE = 0.08;
 
-const isWhite = (hex: string): boolean => distanceOf(hex, '#ffffff') < WHITE;
+const isWhite = (hex: string): boolean => {
+  return distanceOf(hex, '#ffffff') < WHITE;
+};
 
 export { distanceOf, isWhite };

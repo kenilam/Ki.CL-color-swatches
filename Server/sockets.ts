@@ -17,13 +17,39 @@ export function listen(httpServer: Server) {
   return useServer<Record<string, unknown>, Languages>(
     {
       schema,
-      context: async ({ connectionParams, extra }): Promise<Context & Languages> => ({
-        owner: ownerOf(extra.request.headers.cookie ?? (typeof connectionParams?.cookie === 'string' ? connectionParams.cookie : undefined)),
-        acceptLanguages: await language.accepted(extra.request.headers['accept-language']),
-      }),
-      execute: (args) => language.within((args.contextValue as Languages).acceptLanguages, () => execute(args)),
-      subscribe: (args) => language.within((args.contextValue as Languages).acceptLanguages, () => subscribe(args)),
+      context: async ({
+        connectionParams,
+        extra,
+      }): Promise<Context & Languages> => {
+        return {
+          owner: ownerOf(
+            extra.request.headers.cookie ??
+              (typeof connectionParams?.cookie === 'string'
+                ? connectionParams.cookie
+                : undefined)
+          ),
+          acceptLanguages: await language.accepted(
+            extra.request.headers['accept-language']
+          ),
+        };
+      },
+      execute: (args) => {
+        return language.within(
+          (args.contextValue as Languages).acceptLanguages,
+          () => {
+            return execute(args);
+          }
+        );
+      },
+      subscribe: (args) => {
+        return language.within(
+          (args.contextValue as Languages).acceptLanguages,
+          () => {
+            return subscribe(args);
+          }
+        );
+      },
     },
-    sockets,
+    sockets
   );
 }

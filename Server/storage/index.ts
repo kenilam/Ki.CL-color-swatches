@@ -14,8 +14,11 @@ export const CACHE_CONTROL = 'public, max-age=31536000, immutable';
 
 let bucket: Bucket | undefined;
 
-export const files = () =>
-  (bucket ??= new Storage().bucket(process.env.GOOGLE_STORAGE_BUCKET_ID ?? ''));
+export const files = () => {
+  return (bucket ??= new Storage().bucket(
+    process.env.GOOGLE_STORAGE_BUCKET_ID ?? ''
+  ));
+};
 
 type Name = NonNullable<IColorSwatch['still']>;
 

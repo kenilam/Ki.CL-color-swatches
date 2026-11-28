@@ -1,6 +1,10 @@
 import type { Types, UpdateQuery } from 'mongoose';
 
-import { ColorSwatchFailure, ColorSwatches, type IColorSwatch } from 'server/models.js';
+import {
+  ColorSwatchFailure,
+  ColorSwatches,
+  type IColorSwatch,
+} from 'server/models.js';
 import { ColorSwatchStage, ColorSwatchStatus } from 'server/types.js';
 import { describePick, describeUpload, type Description } from './describe.js';
 import { drawStill } from './draw.js';
@@ -14,16 +18,24 @@ import { toResult } from './result.js';
 const LOG = '[ColorSwatch]';
 const REJECTED = /content.?policy|safety|blocked|prohibited/i;
 
-export type ColorSwatchInput = { hex: string } | { image: Buffer; mime: string };
+export type ColorSwatchInput =
+  { hex: string } | { image: Buffer; mime: string };
 
 function describe(input: ColorSwatchInput): Promise<Description> {
-  return 'hex' in input ? describePick(input.hex) : describeUpload(input.image, input.mime);
+  return 'hex' in input
+    ? describePick(input.hex)
+    : describeUpload(input.image, input.mime);
 }
 
-async function save(id: Types.ObjectId, update: UpdateQuery<IColorSwatch>): Promise<void> {
-  const colorSwatch = await ColorSwatches
-    .findOneAndUpdate({ _id: id, status: ColorSwatchStatus.Making }, update, { returnDocument: 'after' })
-    .lean();
+async function save(
+  id: Types.ObjectId,
+  update: UpdateQuery<IColorSwatch>
+): Promise<void> {
+  const colorSwatch = await ColorSwatches.findOneAndUpdate(
+    { _id: id, status: ColorSwatchStatus.Making },
+    update,
+    { returnDocument: 'after' }
+  ).lean();
 
   if (colorSwatch) {
     publishColorSwatchUpdated(toResult(colorSwatch));
@@ -31,7 +43,10 @@ async function save(id: Types.ObjectId, update: UpdateQuery<IColorSwatch>): Prom
   }
 }
 
-export async function failColorSwatch(id: Types.ObjectId, error: unknown): Promise<void> {
+export async function failColorSwatch(
+  id: Types.ObjectId,
+  error: unknown
+): Promise<void> {
   const message = error instanceof Error ? error.message : String(error);
 
   console.error(`${LOG} ${id} was not made: ${message}`);
@@ -39,12 +54,21 @@ export async function failColorSwatch(id: Types.ObjectId, error: unknown): Promi
   await save(id, {
     status: ColorSwatchStatus.Failed,
     stage: null,
-    failure: REJECTED.test(message) ? ColorSwatchFailure.Rejected : ColorSwatchFailure.Unavailable,
+    failure: REJECTED.test(message)
+      ? ColorSwatchFailure.Rejected
+      : ColorSwatchFailure.Unavailable,
   });
 }
 
 // What the model said about the color, read back from the record.
-function descriptionOf({ hex, name, scene, motion, sound, tone }: IColorSwatch): Description | null {
+function descriptionOf({
+  hex,
+  name,
+  scene,
+  motion,
+  sound,
+  tone,
+}: IColorSwatch): Description | null {
   return hex && name && scene && motion && tone
     ? { hex, name, scene, motion, sound: sound ?? undefined, tone }
     : null;
@@ -55,11 +79,22 @@ function descriptionOf({ hex, name, scene, motion, sound, tone }: IColorSwatch):
  * only the record. An upload's picture is read here and let go. Returns
  * whether the color swatch can go on.
  */
-export async function nameColorSwatch(id: Types.ObjectId, input: ColorSwatchInput): Promise<boolean> {
+export async function nameColorSwatch(
+  id: Types.ObjectId,
+  input: ColorSwatchInput
+): Promise<boolean> {
   try {
     const { hex, motion, name, scene, sound, tone } = await describe(input);
 
-    await save(id, { stage: ColorSwatchStage.Drawing, hex, motion, name, scene, sound, tone });
+    await save(id, {
+      stage: ColorSwatchStage.Drawing,
+      hex,
+      motion,
+      name,
+      scene,
+      sound,
+      tone,
+    });
 
     return true;
   } catch (error) {
@@ -71,7 +106,10 @@ export async function nameColorSwatch(id: Types.ObjectId, input: ColorSwatchInpu
 
 /** Draws the still and makes the film, from the description on the record. */
 export async function makeColorSwatch(id: Types.ObjectId): Promise<void> {
-  const colorSwatch = await ColorSwatches.findOne({ _id: id, status: ColorSwatchStatus.Making }).lean();
+  const colorSwatch = await ColorSwatches.findOne({
+    _id: id,
+    status: ColorSwatchStatus.Making,
+  }).lean();
   const description = colorSwatch ? descriptionOf(colorSwatch) : null;
 
   if (!colorSwatch || !description) {
@@ -82,21 +120,42 @@ export async function makeColorSwatch(id: Types.ObjectId): Promise<void> {
     const [still] = await Promise.all([
       drawStill(description.hex, description),
       translateNames(description.name)
-        .then((names) => save(id, { names }))
+        .then((names) => {
+          return save(id, { names });
+        })
         .catch((error: Error) => {
-          console.warn(`${LOG} ${id} "${description.name}" was not translated: ${error.message}`);
+          console.warn(
+            `${LOG} ${id} "${description.name}" was not translated: ${error.message}`
+          );
         }),
     ]);
 
-    await save(id, { stage: ColorSwatchStage.Animating, still: await persistStill({ id: String(id), buffer: still.buffer }) });
+    await save(id, {
+      stage: ColorSwatchStage.Animating,
+      still: await persistStill({ id: String(id), buffer: still.buffer }),
+    });
 
-    const { audio, original, video } = await makeFilm(String(id), still.buffer, description);
+    const { audio, original, video } = await makeFilm(
+      String(id),
+      still.buffer,
+      description
+    );
 
-    await save(id, { status: ColorSwatchStatus.Ready, stage: null, audio, original, video });
+    await save(id, {
+      status: ColorSwatchStatus.Ready,
+      stage: null,
+      audio,
+      original,
+      video,
+    });
 
-    const seconds = Math.round((Date.now() - colorSwatch.startedAt.getTime()) / 1000);
+    const seconds = Math.round(
+      (Date.now() - colorSwatch.startedAt.getTime()) / 1000
+    );
 
-    console.log(`${LOG} ${id} "${description.name}" ${description.hex} ready in ${seconds}s`);
+    console.log(
+      `${LOG} ${id} "${description.name}" ${description.hex} ready in ${seconds}s`
+    );
   } catch (error) {
     await failColorSwatch(id, error);
   }

@@ -20,20 +20,27 @@ import { useRefusal } from 'color-swatches/client/maker/make/use-refusal';
 // Schema
 import { uploadSchema, type UploadValues } from './schema';
 
-const toBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
+const toBase64 = (file: File) => {
+  return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
 
-    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
-    reader.onerror = () => reject(reader.error);
+    reader.onload = () => {
+      return resolve(String(reader.result).split(',')[1] ?? '');
+    };
+    reader.onerror = () => {
+      return reject(reader.error);
+    };
     reader.readAsDataURL(file);
   });
+};
 
 const useUpload = () => {
   const refusal = useRefusal();
   const { t } = useTranslation('color-swatches');
   const { setPending, setSending } = useMakerContext();
-  const schema = useMemo(() => uploadSchema(t), [t]);
+  const schema = useMemo(() => {
+    return uploadSchema(t);
+  }, [t]);
   const form = useForm<UploadValues>({ resolver: valibotResolver(schema) });
   const [upload] = useMutation(Kicl_ColorSwatchUploadDocument, {
     awaitRefetchQueries: true,

@@ -35,12 +35,16 @@ const useTone = () => {
         setLoading(false);
       }
     });
-    void previous?.then((current) => current.stop());
+    void previous?.then((current) => {
+      return current.stop();
+    });
   }, [tone]);
 
   useEffect(() => {
     return () => {
-      void engine.current?.then((current) => current.stop());
+      void engine.current?.then((current) => {
+        return current.stop();
+      });
     };
   }, []);
 

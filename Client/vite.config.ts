@@ -33,8 +33,9 @@ export default defineConfig(({ command, mode }) => {
           // is repeated at the top of each file, as Ki.CL and the design system do, so it holds
           // whichever stylesheet loads first. Keep it the same as `LAYERS` in Ki.CL's
           // `App/.client/helper/get-style-layer.ts`.
-          additionalData: (source: string) =>
-            `@layer reset, base, layout, components, wrappers, views, utilities;@layer views {${source}}`,
+          additionalData: (source: string) => {
+            return `@layer reset, base, layout, components, wrappers, views, utilities;@layer views {${source}}`;
+          },
         },
       },
     },
