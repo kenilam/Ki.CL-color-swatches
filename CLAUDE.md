@@ -27,8 +27,8 @@ yarn workspace @ki-cl/color-swatches codegen   # the client's typed documents, f
 
 ## Client
 
-- `Client/src/client`, exposed as `./client`: the experiment, with routes relative to wherever the host mounts it. `client/base` works out that mount from the route, and every link builds on it.
-- `Client/src/preview`, exposed as `./preview`: the preset's film, for the host's experiments page and home page.
+- `Client/src/client`, exposed as `./client`: `Experiment`, the experiment, with routes relative to wherever the host mounts it. `client/base` works out that mount from the route, and every link builds on it.
+- `Client/src/preview`, exposed as `./preview`: `Preview`, the preset's film, for the host's experiments page and home page. Ki.CL loads both by these names.
 - Its documents are in `Client/src/operations.graphql`, typed by codegen from the service's own schema, so a change here never needs a Ki.CL-api release. Queries run through the consumer's Apollo client.
 - `Client/src/standalone`: the page this repo serves on its own, with its own session gate and Apollo client, set up with Ki.CL-i18n's backend.
 - Words: `Client/src/locales/en-US/color-swatches.json`, sent to Ki.CL-i18n by the `Words` step before each deploy.
