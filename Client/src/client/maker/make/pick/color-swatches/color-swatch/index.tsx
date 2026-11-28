@@ -20,7 +20,7 @@ import { Current } from './current';
 import './styles.scss';
 
 // Constants
-import { usePath } from 'color-swatches/client/base';
+import { usePath } from 'color-swatches/client/context';
 import { PARAM } from 'color-swatches/client/constants';
 import { CLASS_NAME as MAKER } from 'color-swatches/client/maker/constants';
 

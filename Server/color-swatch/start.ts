@@ -1,10 +1,10 @@
 import { mongo, type Types } from 'mongoose';
 
-import { runLater } from 'server/tasks/index.js';
+import * as tasks from 'server/tasks/index.js';
 import { ColorSwatches } from 'server/models.js';
-import { BadUserInput } from 'server/errors.js';
+import * as errors from 'server/errors.js';
 import { ColorSwatchSource, ColorSwatchStage, ColorSwatchStatus } from 'server/types.js';
-import { joinColorSwatch, notifyColorSwatch } from './notify.js';
+import * as notify from './notify.js';
 import { assertWithinQuota } from './quota.js';
 import { recoverStalled } from './recover.js';
 import { toResult } from './result.js';
@@ -46,7 +46,7 @@ function isDuplicateHex(error: unknown): boolean {
 async function begin(colorSwatch: Parameters<typeof toResult>[0], input: ColorSwatchInput) {
   const { _id: id } = colorSwatch;
 
-  await notifyColorSwatch(toResult(colorSwatch));
+  await notify.step(toResult(colorSwatch));
 
   if ('image' in input && !(await nameColorSwatch(id, input))) {
     return toResult((await ColorSwatches.findById(id).lean()) ?? colorSwatch);
@@ -54,20 +54,20 @@ async function begin(colorSwatch: Parameters<typeof toResult>[0], input: ColorSw
 
   const here = 'image' in input ? () => makeColorSwatch(id) : () => runColorSwatchTask({ id: String(id) });
 
-  await runLater('color-swatch', { id: String(id) }, here).catch((error: unknown) => failColorSwatch(id, error));
+  await tasks.later('color-swatch', { id: String(id) }, here).catch((error: unknown) => failColorSwatch(id, error));
 
   return toResult((await ColorSwatches.findById(id).lean()) ?? colorSwatch);
 }
 
 export async function upload(owner: string, bytes: Buffer) {
   if (bytes.length > MAX_FILE_BYTES) {
-    throw BadUserInput('too_large', { size: MAX_FILE_SIZE });
+    throw errors.BadUserInput('too_large', { size: MAX_FILE_SIZE });
   }
 
   const mime = mimeOf(bytes);
 
   if (!mime) {
-    throw BadUserInput('type');
+    throw errors.BadUserInput('type');
   }
 
   const colorSwatch = await ColorSwatches.create({
@@ -116,7 +116,7 @@ export async function pick(owner: string, hex: string, failed: Types.ObjectId | 
     throw new Error(`The colorSwatch for ${hex} could not be found`);
   }
 
-  await joinColorSwatch(owner, toResult(other));
+  await notify.join(owner, toResult(other));
 
   return toResult(other);
 }

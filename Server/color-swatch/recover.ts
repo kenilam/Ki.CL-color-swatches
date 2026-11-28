@@ -2,7 +2,7 @@ import type { QueryFilter } from 'mongoose';
 
 import { ColorSwatchFailure, ColorSwatches, type IColorSwatch } from 'server/models.js';
 import { ColorSwatchStatus } from 'server/types.js';
-import { notifyColorSwatch } from './notify.js';
+import * as notify from './notify.js';
 import { publishColorSwatchUpdated } from './pubsub.js';
 import { toResult } from './result.js';
 
@@ -26,7 +26,7 @@ export async function recoverStalled(filter: QueryFilter<IColorSwatch>): Promise
 
       if (colorSwatch) {
         publishColorSwatchUpdated(toResult(colorSwatch));
-        await notifyColorSwatch(toResult(colorSwatch));
+        await notify.step(toResult(colorSwatch));
       }
     }),
   );

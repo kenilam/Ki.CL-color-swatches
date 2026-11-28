@@ -10,7 +10,7 @@ import { BackLink } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 // Constants
-import { useBase } from 'color-swatches/client/base';
+import { useBase } from 'color-swatches/client/context';
 
 const Back: React.FunctionComponent = () => {
   const { t } = useTranslation('color-swatches');

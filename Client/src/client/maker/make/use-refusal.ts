@@ -9,7 +9,6 @@ type Reason = (typeof REASONS)[number];
 
 const isReason = (reason: unknown): reason is Reason => REASONS.includes(reason as Reason);
 
-/** The service refuses with a reason code and its values; the words for it are this experiment's own. */
 const useRefusal = () => {
   const { t } = useTranslation('color-swatches');
 

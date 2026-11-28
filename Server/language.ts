@@ -2,12 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { GoogleAuth } from 'google-auth-library';
 
-/**
- * Languages come from Ki.CL-i18n, which owns them. This service asks its
- * internal routes and keeps each answer for a minute; it never reads the
- * language collections. When Ki.CL-i18n can't answer, a request is in English
- * and that answer isn't kept.
- */
+// Ki.CL-i18n owns the languages; each answer is kept for a minute, and a failed one gives English and isn't kept.
 
 export const SOURCE = 'en-US';
 
@@ -56,13 +51,11 @@ async function ask<T>(path: string, headers: Record<string, string> = {}): Promi
   }
 }
 
-/** Every language the site is translated into, complete or not; none when Ki.CL-i18n can't answer. */
-export async function localeTags(): Promise<string[]> {
+export async function locales(): Promise<string[]> {
   return (await ask<{ locales: string[] }>('/internal/locales'))?.locales ?? [];
 }
 
-/** The languages a visitor's Accept-Language header means, best first, `en-US` last. */
-export async function languagesFor(header: string | undefined): Promise<string[]> {
+export async function accepted(header: string | undefined): Promise<string[]> {
   if (!header) {
     return [SOURCE];
   }
@@ -70,10 +63,10 @@ export async function languagesFor(header: string | undefined): Promise<string[]
   return (await ask<{ acceptLanguages: string[] }>('/internal/accept-language', { 'Accept-Language': header }))?.acceptLanguages ?? [SOURCE];
 }
 
-export function currentAcceptLanguages(): string[] {
+export function current(): string[] {
   return storage.getStore() ?? [SOURCE];
 }
 
-export function withAcceptLanguages<T>(languages: string[], run: () => T): T {
+export function within<T>(languages: string[], run: () => T): T {
   return storage.run(languages, run);
 }

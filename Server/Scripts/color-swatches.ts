@@ -26,7 +26,7 @@ import mongoose from 'mongoose';
 import { encodeSound } from 'server/color-swatch/encode.js';
 import { makeFilm } from 'server/color-swatch/film.js';
 import { persistVideo, readStored } from 'server/color-swatch/persist.js';
-import { connect } from 'server/database.js';
+import * as database from 'server/database.js';
 import { ColorSwatches } from 'server/models.js';
 import { ColorSwatchSource, ColorSwatchStatus } from 'server/types.js';
 
@@ -106,7 +106,7 @@ async function run(): Promise<void> {
     throw new Error(USAGE);
   }
 
-  await connect();
+  await database.connect();
   await commands[command]();
 }
 

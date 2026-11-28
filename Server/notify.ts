@@ -1,12 +1,5 @@
 import * as pubsub from '@google-cloud/pubsub';
 
-/**
- * Tells Ki.CL-notifications that a color swatch moved on, through its Pub/Sub
- * topic; this service never reads or writes the notifications. Each step
- * describes itself: the page it links to, how it looks, whether it is still
- * running, and its words as keys in this experiment's own namespace.
- */
-
 type Level = 'confirm' | 'error' | 'info';
 
 export interface NotificationText {
@@ -24,7 +17,6 @@ const LOCAL_URL = process.env.NOTIFICATIONS_URL;
 const NAMESPACE = 'color-swatches';
 const COLLECTION = 'color_swatches';
 
-/** How each message looks, by its key with its context. */
 const LOOKS: Record<string, { level: Level; running: boolean }> = {
   notification_failed_rejected: { level: 'error', running: false },
   notification_failed_unavailable: { level: 'error', running: false },
@@ -48,7 +40,7 @@ async function send(notice: Record<string, unknown>): Promise<void> {
       return;
     }
 
-    // Locally there's no topic: post what Pub/Sub would push to a local notifications service.
+    // Locally, what Pub/Sub would push, straight to a local notifications service.
     if (LOCAL_URL) {
       await fetch(`${LOCAL_URL}/internal/notices`, {
         method: 'POST',
@@ -76,12 +68,11 @@ function step(id: string, { title, message }: Words, at: Date) {
   };
 }
 
-/** One visitor's notification for a color swatch. */
-export async function notify(ownerGUID: string, id: string, words: Words, at = new Date()): Promise<void> {
+export async function owner(ownerGUID: string, id: string, words: Words, at = new Date()): Promise<void> {
   await send({ owner: ownerGUID, ...step(id, words, at) });
 }
 
-/** Everyone already waiting on a color swatch, without this service knowing who they are. */
-export async function notifyWatchers(id: string, words: Words, at = new Date()): Promise<void> {
+// Everyone waiting on it, whom only the notifications service knows.
+export async function watchers(id: string, words: Words, at = new Date()): Promise<void> {
   await send(step(id, words, at));
 }

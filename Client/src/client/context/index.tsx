@@ -6,11 +6,7 @@ import { useLocation, useParams, type LinkProps } from 'design/router';
 // API
 import type { ColorSwatchFieldsFragment } from 'color-swatches/generated/graphql';
 
-/**
- * Where the page is mounted: the path the host's `experiments/:name/*` route
- * matched, without the `*` it hands down. Links build on it, so the remote
- * never names its own mount.
- */
+// The path the host mounted the page at: what it matched, without the `*` it hands down.
 const BaseContext = createContext('');
 
 const Provider: React.FunctionComponent<React.PropsWithChildren> = ({ children }) => {
@@ -23,7 +19,6 @@ const Provider: React.FunctionComponent<React.PropsWithChildren> = ({ children }
 
 const useBase = () => useContext(BaseContext);
 
-/** The path of a color swatch's page, or of the experiment's own without one. */
 const usePath = () => {
   const base = useBase();
 

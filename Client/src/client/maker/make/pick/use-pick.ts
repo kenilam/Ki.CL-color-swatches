@@ -12,7 +12,7 @@ import { closeMaker } from 'color-swatches/client/maker/close';
 import { useMaker } from 'color-swatches/client/maker/context';
 
 // Constants
-import { usePath } from 'color-swatches/client/base';
+import { usePath } from 'color-swatches/client/context';
 import { useRefusal } from 'color-swatches/client/maker/make/use-refusal';
 
 const usePick = () => {

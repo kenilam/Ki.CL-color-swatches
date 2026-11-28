@@ -8,7 +8,7 @@ export const colorSwatchPubSub = new PubSub<{
 
 export const COLOR_SWATCH_UPDATED = 'COLOR_SWATCH_UPDATED' as const;
 
-/** The service runs one instance, so every subscriber is in this process. A subscriber that missed one catches up when it subscribes again. */
+// One instance, so every subscriber is in this process.
 export function publishColorSwatchUpdated(colorSwatch: ColorSwatchResult): void {
   void colorSwatchPubSub.publish(COLOR_SWATCH_UPDATED, { colorSwatchUpdated: colorSwatch });
 }

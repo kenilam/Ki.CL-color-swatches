@@ -1,9 +1,6 @@
 import { GraphQLError } from 'graphql';
 
-/**
- * The service says what went wrong with a code and a reason, and the remote
- * shows the words from its own namespace, so no sentence is written here.
- */
+// A code and a reason; the remote puts them into words.
 function refusal(code: string, reason?: string, values: Record<string, unknown> = {}) {
   return new GraphQLError(reason ?? code, { extensions: { code, ...(reason ? { reason } : {}), ...values } });
 }

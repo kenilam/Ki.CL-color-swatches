@@ -11,7 +11,7 @@ import { useNavigate, useParams } from 'design/router';
 import { nearestOf } from './nearest';
 
 // Constants
-import { usePath } from 'color-swatches/client/base';
+import { usePath } from 'color-swatches/client/context';
 import { PARAM } from 'color-swatches/client/constants';
 
 const useNearest = () => {

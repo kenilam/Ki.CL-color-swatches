@@ -6,7 +6,7 @@ import { describePick, describeUpload, type Description } from './describe.js';
 import { drawStill } from './draw.js';
 import { makeFilm } from './film.js';
 import { translateNames } from './name.js';
-import { notifyColorSwatch } from './notify.js';
+import * as notify from './notify.js';
 import { persistStill } from './persist.js';
 import { publishColorSwatchUpdated } from './pubsub.js';
 import { toResult } from './result.js';
@@ -27,7 +27,7 @@ async function save(id: Types.ObjectId, update: UpdateQuery<IColorSwatch>): Prom
 
   if (colorSwatch) {
     publishColorSwatchUpdated(toResult(colorSwatch));
-    await notifyColorSwatch(toResult(colorSwatch));
+    await notify.step(toResult(colorSwatch));
   }
 }
 
