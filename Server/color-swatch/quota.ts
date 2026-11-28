@@ -41,14 +41,14 @@ export async function assertWithinQuota(startedBy: string): Promise<void> {
   const allowance = await allowanceFor(startedBy);
 
   if (allowance.busy) {
-    throw errors.TooManyRequests('busy');
+    throw errors.TooManyRequests({ reason: 'busy' });
   }
 
   if (allowance.nextAllowedAt) {
-    throw errors.TooManyRequests('too_soon');
+    throw errors.TooManyRequests({ reason: 'too_soon' });
   }
 
   if (allowance.remaining <= 0) {
-    throw errors.TooManyRequests('limit');
+    throw errors.TooManyRequests({ reason: 'limit' });
   }
 }

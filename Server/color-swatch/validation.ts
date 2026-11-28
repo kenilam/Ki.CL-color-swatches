@@ -25,7 +25,7 @@ export function validate<T extends v.GenericSchema>(schema: T, input: unknown): 
   if (!result.success) {
     const reason = result.issues[0]?.message ?? 'invalid';
 
-    throw errors.BadUserInput(reason, reason === 'too_large' ? { size: MAX_FILE_SIZE } : undefined);
+    throw errors.BadUserInput({ reason, ...(reason === 'too_large' ? { size: MAX_FILE_SIZE } : {}) });
   }
 
   return result.output;

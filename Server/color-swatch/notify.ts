@@ -26,13 +26,13 @@ export async function step(colorSwatch: ColorSwatchResult): Promise<void> {
   const words = { title: titleOf(colorSwatch), message: messageOf(colorSwatch) };
   const at = new Date();
 
-  await notifications.watchers(colorSwatch.id, words, at);
+  await notifications.watchers(colorSwatch, words, at);
 
   if (colorSwatch.startedBy) {
-    await notifications.owner(colorSwatch.startedBy, colorSwatch.id, words, at);
+    await notifications.owner(colorSwatch.startedBy, colorSwatch, words, at);
   }
 }
 
-export async function join(ownerGUID: string, colorSwatch: ColorSwatchResult): Promise<void> {
-  await notifications.owner(ownerGUID, colorSwatch.id, { title: titleOf(colorSwatch), message: messageOf(colorSwatch) });
+export async function join(ownerGUID: NonNullable<ColorSwatchResult['ownerGUID']>, colorSwatch: ColorSwatchResult): Promise<void> {
+  await notifications.owner(ownerGUID, colorSwatch, { title: titleOf(colorSwatch), message: messageOf(colorSwatch) });
 }

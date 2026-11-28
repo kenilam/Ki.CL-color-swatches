@@ -1,5 +1,7 @@
 import * as pubsub from '@google-cloud/pubsub';
 
+import type { ColorSwatchResult } from 'server/color-swatch/result.js';
+
 type Level = 'confirm' | 'error' | 'info';
 
 export interface NotificationText {
@@ -28,7 +30,7 @@ const LOOKS: Record<string, { level: Level; running: boolean }> = {
 
 let topic: pubsub.Topic | undefined;
 
-export function text(key: string, values: Record<string, unknown> = {}): NotificationText {
+export function text(key: NotificationText['key'], values: NotificationText['values'] = {}): NotificationText {
   return { key, values };
 }
 
@@ -54,7 +56,7 @@ async function send(notice: Record<string, unknown>): Promise<void> {
   }
 }
 
-function step(id: string, { title, message }: Words, at: Date) {
+function step({ id }: ColorSwatchResult, { title, message }: Words, at: Date) {
   const context = typeof message.values.context === 'string' ? `_${message.values.context}` : '';
 
   return {
@@ -68,11 +70,11 @@ function step(id: string, { title, message }: Words, at: Date) {
   };
 }
 
-export async function owner(ownerGUID: string, id: string, words: Words, at = new Date()): Promise<void> {
-  await send({ owner: ownerGUID, ...step(id, words, at) });
+export async function owner(ownerGUID: NonNullable<ColorSwatchResult['ownerGUID']>, colorSwatch: ColorSwatchResult, words: Words, at = new Date()) {
+  await send({ owner: ownerGUID, ...step(colorSwatch, words, at) });
 }
 
 // Everyone waiting on it, whom only the notifications service knows.
-export async function watchers(id: string, words: Words, at = new Date()): Promise<void> {
-  await send(step(id, words, at));
+export async function watchers(colorSwatch: ColorSwatchResult, words: Words, at = new Date()) {
+  await send(step(colorSwatch, words, at));
 }

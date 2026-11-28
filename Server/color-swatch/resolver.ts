@@ -29,7 +29,7 @@ function requireOwner(context: Context): string {
 // A second run for the same caller trips the one-at-a-time index.
 function busyOnDuplicate(error: unknown): never {
   if (error instanceof mongo.MongoServerError && error.code === 11000) {
-    throw errors.TooManyRequests('busy');
+    throw errors.TooManyRequests({ reason: 'busy' });
   }
   throw error;
 }
@@ -117,7 +117,7 @@ export default {
       const bytes = Buffer.from(file.data, 'base64');
 
       if (bytes.length === 0) {
-        throw errors.BadUserInput('empty');
+        throw errors.BadUserInput({ reason: 'empty' });
       }
 
       return upload(owner, bytes).catch(busyOnDuplicate);

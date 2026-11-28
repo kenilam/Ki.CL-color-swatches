@@ -61,13 +61,13 @@ async function begin(colorSwatch: Parameters<typeof toResult>[0], input: ColorSw
 
 export async function upload(owner: string, bytes: Buffer) {
   if (bytes.length > MAX_FILE_BYTES) {
-    throw errors.BadUserInput('too_large', { size: MAX_FILE_SIZE });
+    throw errors.BadUserInput({ reason: 'too_large', size: MAX_FILE_SIZE });
   }
 
   const mime = mimeOf(bytes);
 
   if (!mime) {
-    throw errors.BadUserInput('type');
+    throw errors.BadUserInput({ reason: 'type' });
   }
 
   const colorSwatch = await ColorSwatches.create({
