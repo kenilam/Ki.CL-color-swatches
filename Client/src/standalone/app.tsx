@@ -11,7 +11,7 @@ import { useResponsive } from 'design/hooks';
 
 import { client } from './apollo';
 import { Header } from './header';
-import { Experiment } from 'color-swatches/client';
+import { ColorSwatches } from 'color-swatches/client';
 import { Session } from './session';
 
 /** Stands in for Ki.CL when this runs on its own: a session, an API client and a router around the page. */
@@ -25,8 +25,14 @@ const Standalone: React.FunctionComponent = () => {
         {/* Inside the session and the client: its language switcher subscribes to the list of languages. */}
         <Header />
         <Router>
-          <Route path='/experiments/color-swatches/*' element={<Experiment />} />
-          <Route path='*' element={<Navigate replace to='/experiments/color-swatches' />} />
+          <Route
+            path='/experiments/color-swatches/*'
+            element={<ColorSwatches />}
+          />
+          <Route
+            path='*'
+            element={<Navigate replace to='/experiments/color-swatches' />}
+          />
         </Router>
       </ApolloProvider>
     </Session>

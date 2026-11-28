@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useCard } from 'color-swatches/client/use-card';
 
 // Context
-import { useFilm } from 'color-swatches/client/film/context';
+import { useFilm } from 'color-swatches/film/context';
 
 // Helpers
 import { createEngine, type Engine } from './engine';

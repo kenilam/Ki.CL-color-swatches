@@ -4,7 +4,7 @@ import React from 'react';
 import classNames from 'classnames';
 
 // Partials
-import { Film } from 'color-swatches/client/film';
+import { Film } from 'color-swatches/film';
 
 // Routes
 import { useParams } from 'design/router';

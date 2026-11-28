@@ -1,5 +1,5 @@
 // Helpers
-import { channelsOf } from './color';
+import { channelsOf } from 'color-swatches/color';
 
 const linear = (channel: number) => {
   const value = channel / 255;

@@ -1,6 +1,6 @@
 // API
 import { useQuery } from '@apollo/client/react';
-import { Kicl_ColorSwatchExamplesDocument } from 'color-swatches/generated/graphql';
+import { Kicl_ColorSwatchExamplesDocument } from './generated/graphql';
 
 // Hooks
 import { useResponsive } from 'design/hooks';

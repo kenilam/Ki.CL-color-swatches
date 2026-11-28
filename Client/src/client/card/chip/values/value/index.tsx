@@ -9,7 +9,7 @@ import { useCard } from 'color-swatches/client/use-card';
 import { usePantone } from 'color-swatches/client/card/chip/use-pantone';
 
 // Helpers
-import { channelsOf, cmykOf } from 'color-swatches/client/color';
+import { channelsOf, cmykOf } from 'color-swatches/color';
 
 // Constants
 import type { Term } from 'color-swatches/client/card/chip/values/constants';
