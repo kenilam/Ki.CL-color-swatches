@@ -1,0 +1,39 @@
+{
+  "name": "ki-cl-experiment-color-swatches",
+  "version": "0.1.0",
+  "description": "Ki.CL color swatches: the experiment that turns a color or a photo into a named swatch with a still, a looping film and a tone",
+  "type": "module",
+  "private": true,
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "Client",
+    "Server"
+  ],
+  "scripts": {
+    "build": "yarn workspace @ki-cl/color-swatches run build",
+    "development": "yarn workspace @ki-cl/color-swatches run types; yarn workspace @ki-cl/color-swatches run dev",
+    "lint": "oxlint",
+    "production": "yarn build && NODE_ENV=production tsx --tsconfig Server/tsconfig.json Server/index.ts",
+    "registry": "tsx --tsconfig Server/tsconfig.json Server/Scripts/registry.ts",
+    "server": "yarn workspace @ki-cl/color-swatches-server run dev",
+    "start": "yarn run development",
+    "typecheck": "yarn workspace @ki-cl/color-swatches run typecheck && yarn workspace @ki-cl/color-swatches-server run typecheck",
+    "types": "yarn workspace @ki-cl/color-swatches run types",
+    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/Scripts/color-swatches.ts",
+    "move": "tsx --tsconfig Server/tsconfig.json Server/Scripts/move.ts"
+  },
+  "author": "Keni Lam",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kenilam/Ki.CL-experiment-color-swatches.git"
+  },
+  "devDependencies": {
+    "oxlint": "^1.76.0",
+    "prettier": "3.9.9",
+    "tsx": "^4.23.1"
+  }
+}

@@ -1,0 +1,70 @@
+fragment ColorSwatchFields on ColorSwatch {
+  id
+  source
+  status
+  stage
+  hex
+  name
+  tone {
+    id
+    root
+    mode
+    timbre
+    brightness
+    movement
+    density
+  }
+  still
+  video
+  audio
+  failure
+  mine
+  createdAt
+  updatedAt
+}
+
+query kicl_colorSwatch($id: ID!) {
+  colorSwatch(id: $id) {
+    ...ColorSwatchFields
+  }
+}
+
+query kicl_colorSwatchList {
+  colorSwatchList {
+    ...ColorSwatchFields
+  }
+}
+
+query kicl_colorSwatchExamples {
+  colorSwatchExamples {
+    ...ColorSwatchFields
+  }
+}
+
+query kicl_colorSwatchAllowance {
+  colorSwatchAllowance {
+    id
+    remaining
+    limit
+    nextAllowedAt
+    busy
+  }
+}
+
+mutation kicl_colorSwatchUpload($file: ColorSwatchFile!) {
+  colorSwatchUpload(file: $file) {
+    ...ColorSwatchFields
+  }
+}
+
+mutation kicl_colorSwatchPick($hex: String!) {
+  colorSwatchPick(hex: $hex) {
+    ...ColorSwatchFields
+  }
+}
+
+subscription kicl_colorSwatchUpdated($id: ID!) {
+  colorSwatchUpdated(id: $id) {
+    ...ColorSwatchFields
+  }
+}

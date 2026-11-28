@@ -1,0 +1,162 @@
+directive @public on FIELD_DEFINITION
+
+scalar DateTime
+
+"""A picture someone uploaded. `data` is its bytes in base64."""
+input ColorSwatchFile {
+  data: String!
+}
+
+"""Why a color swatch failed: a provider's filter refused it, or no provider could make it."""
+enum ColorSwatchFailure {
+  REJECTED
+  UNAVAILABLE
+}
+
+"""
+Where a color swatch's color came from: a picture the visitor uploaded, or a color
+they picked.
+"""
+enum ColorSwatchSource {
+  UPLOAD
+  PICK
+}
+
+enum ColorSwatchStatus {
+  MAKING
+  READY
+  FAILED
+}
+
+"""
+What a color swatch being made is busy with: naming the color and choosing its
+scene, drawing the still, then setting the still in motion.
+"""
+enum ColorSwatchStage {
+  NAMING
+  DRAWING
+  ANIMATING
+}
+
+enum ColorSwatchMode {
+  MAJOR
+  MINOR
+  LYDIAN
+  DORIAN
+  PHRYGIAN
+  MIXOLYDIAN
+}
+
+"""
+The sound the tone is played with: a warm synth pad, clear glassy tones, soft
+struck bells, a low sustained hum, or breathy noise around a soft note.
+"""
+enum ColorSwatchTimbre {
+  PAD
+  GLASS
+  BELL
+  DRONE
+  AIR
+}
+
+"""
+An ambient sound bed for a color swatch, chosen by a model for the color's mood and
+played by the browser under the film's own sound. `root` is the MIDI note it rests on, from 36 to 60.
+`brightness`, `movement` and `density` run from 0 to 1: how bright it is, how
+much it shifts, and how often a new note sounds.
+"""
+type ColorSwatchTone {
+  """The color swatch's own `id`."""
+  id: ID!
+  root: Int!
+  mode: ColorSwatchMode!
+  timbre: ColorSwatchTimbre!
+  brightness: Float!
+  movement: Float!
+  density: Float!
+}
+
+"""
+A color with a name, a photograph in that color, a looping film of the
+photograph and a tone to play with it. Every color swatch is kept for good and anyone
+can open it. A picked color is made once and shared. While MAKING, the fields
+fill in as each step finishes.
+"""
+type ColorSwatch {
+  id: ID!
+  source: ColorSwatchSource!
+  status: ColorSwatchStatus!
+  """Null once the color swatch is made or has failed."""
+  stage: ColorSwatchStage
+  """`#RRGGBB`. Null while an upload is still being read."""
+  hex: String
+  """The color's name, in the visitor's language. Null until it's named."""
+  name: String
+  tone: ColorSwatchTone
+  """The path of the photograph, also shown in place of the film with reduced motion."""
+  still: String
+  """The path of the film, an MP4 that loops."""
+  video: String
+  """
+  The film has its own sound, the subject's natural sound, which the page plays
+  over `tone` when the visitor turns the sound on.
+  """
+  audio: Boolean!
+  """Why it failed, which the page puts into words. Null unless FAILED."""
+  failure: ColorSwatchFailure
+  """The caller uploaded this color swatch."""
+  mine: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""New color swatches the caller may still make today."""
+type ColorSwatchAllowance {
+  """The caller's own `id`."""
+  id: ID!
+  """Also 0 while the service is at its own limit."""
+  remaining: Int!
+  limit: Int!
+  """Set while the caller has to wait before the next one."""
+  nextAllowedAt: DateTime
+  """One of the caller's color swatches is being made. A new one is refused until it ends."""
+  busy: Boolean!
+}
+
+type Query {
+  """A color swatch by its id."""
+  colorSwatch(id: ID!): ColorSwatch
+  """Every finished color swatch, newest first, up to 500, for finding the one nearest a color."""
+  colorSwatchList: [ColorSwatch!]!
+  """The caller's uploads, newest first, including any still being made."""
+  colorSwatches: [ColorSwatch!]!
+  """Every picked color that has a color swatch, ready or being made, oldest first."""
+  colorSwatchPicks: [ColorSwatch!]!
+  """
+  Up to five color swatches every visitor sees first, oldest first. The host opens
+  the one whose color suits the visitor's light or dark theme.
+  """
+  colorSwatchExamples: [ColorSwatch!]!
+  colorSwatchAllowance: ColorSwatchAllowance!
+}
+
+type Mutation {
+  """
+  Starts a color swatch from a picture: a model finds the color that defines it and
+  makes a new photograph in that color. Answers at once with the color swatch as
+  MAKING. Refused before the picture is read once the caller's allowance is
+  used up. The picture itself isn't kept.
+  """
+  colorSwatchUpload(file: ColorSwatchFile!): ColorSwatch!
+  """
+  The color swatch for a color, `#RRGGBB`. A color that already has one, or is
+  having one made, comes back as it is and costs nothing. Otherwise one is
+  started, counted against the caller's allowance, and kept for everyone.
+  """
+  colorSwatchPick(hex: String!): ColorSwatch!
+}
+
+type Subscription {
+  """Pushes a color swatch as each step of making it finishes."""
+  colorSwatchUpdated(id: ID!): ColorSwatch!
+}
