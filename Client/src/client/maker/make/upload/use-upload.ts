@@ -33,6 +33,7 @@ const useUpload = () => {
   const schema = useMemo(() => uploadSchema(t), [t]);
   const form = useForm<UploadValues>({ resolver: valibotResolver(schema) });
   const [upload] = useMutation(Kicl_ColorSwatchUploadDocument, {
+    awaitRefetchQueries: true,
     refetchQueries: [Kicl_ColorSwatchAllowanceDocument],
   });
 

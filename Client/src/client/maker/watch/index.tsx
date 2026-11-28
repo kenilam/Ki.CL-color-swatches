@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
 // API
-import { skipToken, useQuery, useSubscription } from '@apollo/client/react';
-import { Kicl_ColorSwatchDocument, Kicl_ColorSwatchUpdatedDocument } from 'color-swatches/generated/graphql';
+import { skipToken, useApolloClient, useQuery, useSubscription } from '@apollo/client/react';
+import { Kicl_ColorSwatchAllowanceDocument, Kicl_ColorSwatchDocument, Kicl_ColorSwatchUpdatedDocument } from 'color-swatches/generated/graphql';
 
 // Routes
 import { useNavigate } from 'design/router';
@@ -18,6 +18,7 @@ import { usePath } from 'color-swatches/client/context';
 
 // Opens a new color swatch once its photograph exists, not before, wherever the sheet is.
 const Watch: React.FunctionComponent = () => {
+  const client = useApolloClient();
   const navigate = useNavigate();
   const toPath = usePath();
   const { pending, setPending } = useMaker();
@@ -25,22 +26,32 @@ const Watch: React.FunctionComponent = () => {
     Kicl_ColorSwatchDocument,
     pending ? { variables: { id: pending } } : skipToken
   );
-  const colorSwatch = data?.colorSwatch;
+  const colorSwatch = data?.colorSwatch?.id === pending ? data.colorSwatch : null;
+  const status = colorSwatch?.status;
 
   useSubscription(Kicl_ColorSwatchUpdatedDocument, {
-    skip: !pending,
+    skip: status !== 'MAKING',
     variables: { id: pending ?? '' },
   });
 
+  // The service decides whether one is being made, so it's asked again once the run ends, however the end arrived.
   useEffect(() => {
-    if (!colorSwatch?.still || colorSwatch.id !== pending) {
+    if (!status || status === 'MAKING') {
+      return;
+    }
+
+    void client.refetchQueries({ include: [Kicl_ColorSwatchAllowanceDocument] });
+  }, [client, status]);
+
+  useEffect(() => {
+    if (!colorSwatch?.still) {
       return;
     }
 
     setPending(null);
     closeMaker();
     navigate(toPath(colorSwatch));
-  }, [navigate, pending, setPending, colorSwatch, toPath]);
+  }, [navigate, setPending, colorSwatch, toPath]);
 
   return null;
 };

@@ -21,6 +21,7 @@ const usePick = () => {
   const toPath = usePath();
   const { pick: form, setPending, setSending } = useMaker();
   const [pick] = useMutation(Kicl_ColorSwatchPickDocument, {
+    awaitRefetchQueries: true,
     refetchQueries: [Kicl_ColorSwatchAllowanceDocument],
   });
 
