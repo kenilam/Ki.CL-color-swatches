@@ -3,12 +3,21 @@ import { mongo, type Types } from 'mongoose';
 import * as tasks from 'server/tasks/index.js';
 import { ColorSwatches } from 'server/models.js';
 import * as errors from 'server/errors.js';
-import { ColorSwatchSource, ColorSwatchStage, ColorSwatchStatus } from 'server/types.js';
+import {
+  ColorSwatchSource,
+  ColorSwatchStage,
+  ColorSwatchStatus,
+} from 'server/types.js';
 import * as notify from './notify.js';
 import { assertWithinQuota } from './quota.js';
 import { recoverStalled } from './recover.js';
 import { toResult } from './result.js';
-import { failColorSwatch, makeColorSwatch, nameColorSwatch, type ColorSwatchInput } from './run.js';
+import {
+  failColorSwatch,
+  makeColorSwatch,
+  nameColorSwatch,
+  type ColorSwatchInput,
+} from './run.js';
 import { runColorSwatchTask } from './task.js';
 import { MAX_FILE_BYTES, MAX_FILE_SIZE } from './validation.js';
 
@@ -24,8 +33,9 @@ const MAKING = {
 };
 
 function mimeOf(bytes: Buffer): string | null {
-  const isWebp = bytes.subarray(0, 4).toString('latin1') === 'RIFF'
-    && bytes.subarray(8, 12).toString('latin1') === 'WEBP';
+  const isWebp =
+    bytes.subarray(0, 4).toString('latin1') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('latin1') === 'WEBP';
 
   if (isWebp) {
     return 'image/webp';
@@ -33,17 +43,26 @@ function mimeOf(bytes: Buffer): string | null {
 
   const hex = bytes.subarray(0, 4).toString('hex');
 
-  return SIGNATURES.find(([signature]) => hex.startsWith(signature))?.[1] ?? null;
+  return (
+    SIGNATURES.find(([signature]) => {
+      return hex.startsWith(signature);
+    })?.[1] ?? null
+  );
 }
 
 function isDuplicateHex(error: unknown): boolean {
-  return error instanceof mongo.MongoServerError
-    && error.code === 11000
-    && Boolean(error.keyPattern?.hex);
+  return (
+    error instanceof mongo.MongoServerError &&
+    error.code === 11000 &&
+    Boolean(error.keyPattern?.hex)
+  );
 }
 
 // The picture is read now and dropped, so an upload's task carries only its id.
-async function begin(colorSwatch: Parameters<typeof toResult>[0], input: ColorSwatchInput) {
+async function begin(
+  colorSwatch: Parameters<typeof toResult>[0],
+  input: ColorSwatchInput
+) {
   const { _id: id } = colorSwatch;
 
   await notify.step(toResult(colorSwatch));
@@ -52,9 +71,20 @@ async function begin(colorSwatch: Parameters<typeof toResult>[0], input: ColorSw
     return toResult((await ColorSwatches.findById(id).lean()) ?? colorSwatch);
   }
 
-  const here = 'image' in input ? () => makeColorSwatch(id) : () => runColorSwatchTask({ id: String(id) });
+  const here =
+    'image' in input
+      ? () => {
+          return makeColorSwatch(id);
+        }
+      : () => {
+          return runColorSwatchTask({ id: String(id) });
+        };
 
-  await tasks.later('color-swatch', { id: String(id) }, here).catch((error: unknown) => failColorSwatch(id, error));
+  await tasks
+    .later('color-swatch', { id: String(id) }, here)
+    .catch((error: unknown) => {
+      return failColorSwatch(id, error);
+    });
 
   return toResult((await ColorSwatches.findById(id).lean()) ?? colorSwatch);
 }
@@ -81,24 +111,44 @@ export async function upload(owner: string, bytes: Buffer) {
 }
 
 // A failed color is made again on the same record, so it keeps one link.
-export async function pick(owner: string, hex: string, failed: Types.ObjectId | null) {
+export async function pick(
+  owner: string,
+  hex: string,
+  failed: Types.ObjectId | null
+) {
   await recoverStalled({ startedBy: owner });
   await assertWithinQuota(owner);
 
-  const started = { ...MAKING, startedBy: owner, startedAt: new Date(), failure: null };
+  const started = {
+    ...MAKING,
+    startedBy: owner,
+    startedAt: new Date(),
+    failure: null,
+  };
 
   try {
     const colorSwatch = failed
       ? await ColorSwatches.findOneAndUpdate(
-        { _id: failed, status: ColorSwatchStatus.Failed },
-        { ...started, name: null, names: {}, scene: null, motion: null, tone: null, still: null, video: null },
-        { returnDocument: 'after' },
-      ).lean()
-      : (await ColorSwatches.create({
-        ...started,
-        hex,
-        source: ColorSwatchSource.Pick,
-      })).toObject();
+          { _id: failed, status: ColorSwatchStatus.Failed },
+          {
+            ...started,
+            name: null,
+            names: {},
+            scene: null,
+            motion: null,
+            tone: null,
+            still: null,
+            video: null,
+          },
+          { returnDocument: 'after' }
+        ).lean()
+      : (
+          await ColorSwatches.create({
+            ...started,
+            hex,
+            source: ColorSwatchSource.Pick,
+          })
+        ).toObject();
 
     if (colorSwatch) {
       return await begin(colorSwatch, { hex });
@@ -110,7 +160,10 @@ export async function pick(owner: string, hex: string, failed: Types.ObjectId | 
   }
 
   // Someone else started it a moment ago.
-  const other = await ColorSwatches.findOne({ source: ColorSwatchSource.Pick, hex }).lean();
+  const other = await ColorSwatches.findOne({
+    source: ColorSwatchSource.Pick,
+    hex,
+  }).lean();
 
   if (!other) {
     throw new Error(`The colorSwatch for ${hex} could not be found`);

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Ki.CL-experiment-color-swatches is the Color swatches experiment, moved out of core: a GraphQL subgraph behind [Ki.CL-api](https://github.com/kenilam/Ki.CL-api)'s gateway, and the `color-swatches` remote that Ki.CL mounts at `/experiments/color-swatches`. The rules in `Ki.CL/CLAUDE.md` apply here too. The design is under "Pilot" in `federation-plan.md` at the root of the workspace, with its decisions in `.rederive/map.md` (D24 to D28).
+Ki.CL-color-swatches is the Color swatches experiment, moved out of core: a GraphQL subgraph behind [Ki.CL-api](https://github.com/kenilam/Ki.CL-api)'s gateway, and the `color-swatches` remote that Ki.CL places on the site. Nothing here knows where: the service answers at its own root (`/api`, `/files`, `/client`, `/internal/runs`), and Ki.CL strips its own prefix before forwarding. The rules in `Ki.CL/CLAUDE.md` apply here too. The design is under "Pilot" in `federation-plan.md` at the root of the workspace, with its decisions in `.rederive/map.md` (D24 to D28).
 
 ## Commands
 
@@ -16,19 +16,18 @@ yarn workspace @ki-cl/color-swatches codegen   # the client's typed documents, f
 
 ## Server
 
-- `Server/color-swatch/schema.graphql`: every root field starts with `colorSwatch`, and `Server/Scripts/registry.ts check` fails one that doesn't. The registry record carries the mount, `experiments/color-swatches`. The gateway checks the session, so the service reads the visitor from the access token cookie without verifying it (`Server/visitor.ts`). It stays private behind Cloud Run's invoker check, and `cloudbuild.yaml` stops a deploy that grants `allUsers`.
+- `Server/color-swatch/schema.graphql`: every root field starts with `colorSwatch`, and `Server/scripts/registry.ts check` fails one that doesn't. The gateway checks the session, so the service reads the visitor from the access token cookie without verifying it (`Server/visitor.ts`). It stays private behind Cloud Run's invoker check, and `cloudbuild.yaml` stops a deploy that grants `allUsers`.
 - A color swatch is made in steps (`Server/color-swatch/run.ts`): naming the color and choosing its scene, drawing the still, filming it with Gemini, then encoding the film with ffmpeg, which the image installs. Each step saves its result on the record before the next, so a retry starts at the first step without one. The work runs in a Cloud Tasks request to `POST /internal/runs/color-swatch` (`Server/tasks`), on this service's own queue with one attempt, since Cloud Run only gives a CPU while a request is open. Without `RUNS_QUEUE`, as locally, it runs in this process.
 - The service runs one instance, so `colorSwatchUpdated` publishes in-process (`Server/color-swatch/pubsub.ts`). Every subscription starts with the record as it is now, which makes up for an update missed during a deploy or while a phone's socket was down.
-- Files go in the pipeline bucket under `color-swatches/`, named after their bytes, and are served by `GET /experiments/color-swatches/files/:name` (`Server/storage.ts`), with ranges, since Safari asks for a film in parts. Ki.CL forwards that path like the client's.
+- Files go in the pipeline bucket under `color-swatches/`, named after their bytes, and are served by `GET /files/:name` (`Server/storage`), with ranges, since Safari asks for a film in parts. A record keeps the file name, and the client turns it into an address relative to its own code (`Client/src/files.ts`).
 - Languages come from Ki.CL-i18n (`Server/language.ts`): `GET /internal/locales` for the languages a name is translated into, and `GET /internal/accept-language` for what a visitor's header means, each answer kept for 60 seconds. When it can't answer, names are in English.
 - No sentence a person reads is written here. A refusal is a GraphQL error with `code` and `reason` (`busy`, `too_soon`, `limit`, `empty`, `too_large` with `size`, `type`, `color`), a failure is `REJECTED` or `UNAVAILABLE`, and the remote shows the words.
-- Each step is told to Ki.CL-notifications through the `NOTIFICATIONS_TOPIC` Pub/Sub topic (`Server/notify.ts`), with its words as keys in this experiment's `color-swatches` namespace.
-- `Server/Scripts/move.ts` moved core's `swatches` here, rewriting the file paths.
+- Each step is told to Ki.CL-notifications through the `NOTIFICATIONS_TOPIC` Pub/Sub topic (`Server/notify.ts`), with its words as keys in this experiment's `color-swatches` namespace and a link relative to this unit's root, `/<id>`, which Ki.CL resolves.
 
 ## Client
 
-- `Client/src/client`, exposed as `./client`: `ColorSwatches`, with routes relative to wherever the host mounts it. `client/base` works out that mount from the route, and every link builds on it.
-- `Client/src/preview`, exposed as `./preview`: `Preview`, the preset's film, for the host's experiments page and home page. Ki.CL loads both by these names.
+- `Client/src/client`, exposed as `./client`: `ColorSwatches`, with routes relative to wherever the host places it. `client/context` works out that place from the route, and every link between its pages builds on it. The back link is what the nearest parent route's `handle.back` returns, the way React Router builds breadcrumbs.
+- `Client/src/preview`, exposed as `./preview`: `Preview`, the preset's film, for wherever the host shows one. Ki.CL loads both by these names.
 - Its documents are in `Client/src/operations.graphql`, typed by codegen from the service's own schema, so a change here never needs a Ki.CL-api release. Queries run through the consumer's Apollo client.
-- `Client/src/standalone`: the page this repo serves on its own, with its own session gate and Apollo client, set up with Ki.CL-i18n's backend.
+- `Client/src/standalone`: the page this repo serves on its own, at the site's root, with its own session gate and Apollo client, set up with Ki.CL-i18n's backend. Its files come from the dev deployment, at `KICL_FILES_URL` in `.env`.
 - Words: `Client/src/locales/en-US/color-swatches.json`, sent to Ki.CL-i18n by the `Words` step before each deploy.

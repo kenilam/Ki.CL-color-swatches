@@ -1,4 +1,4 @@
-import type { ProviderAttempt } from 'server/AI/failover.js';
+import type { ProviderAttempt } from 'server/ai/failover.js';
 import type { VisionChatOptions } from './types.js';
 import {
   chatGeminiVision,
@@ -25,19 +25,25 @@ import {
  */
 export function buildVisionProviders(
   options: VisionChatOptions,
-  geminiModels = resolveGeminiVisionModels(),
+  geminiModels = resolveGeminiVisionModels()
 ): ProviderAttempt<string>[] {
   return [
     {
       name: `openai:${resolveOpenAiVisionModel()}`,
       isConfigured: isOpenAiVisionConfigured,
-      run: () => chatOpenAiVision(options),
+      run: () => {
+        return chatOpenAiVision(options);
+      },
     },
-    ...geminiModels.map((model) => ({
-      name: `gemini:${model}`,
-      isConfigured: isGeminiVisionConfigured,
-      run: () => chatGeminiVision({ ...options, model }),
-    })),
+    ...geminiModels.map((model) => {
+      return {
+        name: `gemini:${model}`,
+        isConfigured: isGeminiVisionConfigured,
+        run: () => {
+          return chatGeminiVision({ ...options, model });
+        },
+      };
+    }),
   ];
 }
 

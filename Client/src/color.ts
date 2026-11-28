@@ -1,20 +1,24 @@
-const channelsOf = (hex: string): [number, number, number] => [
-  parseInt(hex.slice(1, 3), 16),
-  parseInt(hex.slice(3, 5), 16),
-  parseInt(hex.slice(5, 7), 16),
-];
+const channelsOf = (hex: string): [number, number, number] => {
+  return [
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
+  ];
+};
 
 const cmykOf = (hex: string): [number, number, number, number] => {
-  const [r, g, b] = channelsOf(hex).map((channel) => channel / 255);
+  const [r, g, b] = channelsOf(hex).map((channel) => {
+    return channel / 255;
+  });
   const k = 1 - Math.max(r, g, b);
 
   if (k === 1) {
     return [0, 0, 0, 100];
   }
 
-  const [c, m, y] = [r, g, b].map((channel) =>
-    Math.round(((1 - channel - k) / (1 - k)) * 100)
-  );
+  const [c, m, y] = [r, g, b].map((channel) => {
+    return Math.round(((1 - channel - k) / (1 - k)) * 100);
+  });
 
   return [c, m, y, Math.round(k * 100)];
 };

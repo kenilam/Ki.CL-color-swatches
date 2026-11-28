@@ -14,7 +14,8 @@ export const ColorSwatchFailure = {
   Unavailable: 'unavailable',
 } as const;
 
-export type ColorSwatchFailure = (typeof ColorSwatchFailure)[keyof typeof ColorSwatchFailure];
+export type ColorSwatchFailure =
+  (typeof ColorSwatchFailure)[keyof typeof ColorSwatchFailure];
 
 export interface IColorSwatch extends Document {
   _id: Types.ObjectId;
@@ -51,7 +52,13 @@ const ColorSwatchSchema = new Schema<IColorSwatch>(
     stage: { type: String, default: null },
     hex: { type: String, default: null },
     name: { type: String, default: null },
-    names: { type: Map, of: String, default: () => new Map() },
+    names: {
+      type: Map,
+      of: String,
+      default: () => {
+        return new Map();
+      },
+    },
     scene: { type: String, default: null },
     motion: { type: String, default: null },
     sound: { type: String, default: null },
@@ -64,13 +71,25 @@ const ColorSwatchSchema = new Schema<IColorSwatch>(
     audio: { type: Boolean, default: false },
     failure: { type: String, default: null },
     example: { type: Boolean, default: false },
-    startedAt: { type: Date, required: true, default: () => new Date() },
-    expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + FOR_GOOD_MS) },
+    startedAt: {
+      type: Date,
+      required: true,
+      default: () => {
+        return new Date();
+      },
+    },
+    expiresAt: {
+      type: Date,
+      required: true,
+      default: () => {
+        return new Date(Date.now() + FOR_GOOD_MS);
+      },
+    },
   },
   {
     timestamps: true,
     collection: 'color_swatches',
-  },
+  }
 );
 
 ColorSwatchSchema.index({ startedBy: 1, startedAt: -1 });
@@ -78,18 +97,24 @@ ColorSwatchSchema.index({ ownerGUID: 1, createdAt: -1 });
 ColorSwatchSchema.index({ status: 1, startedAt: -1 });
 ColorSwatchSchema.index(
   { startedBy: 1 },
-  { unique: true, partialFilterExpression: { status: ColorSwatchStatus.Making, startedBy: { $type: 'string' } } },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: ColorSwatchStatus.Making,
+      startedBy: { $type: 'string' },
+    },
+  }
 );
 ColorSwatchSchema.index(
   { hex: 1 },
-  { unique: true, partialFilterExpression: { source: ColorSwatchSource.Pick } },
+  { unique: true, partialFilterExpression: { source: ColorSwatchSource.Pick } }
 );
 ColorSwatchSchema.index(
   { example: 1, createdAt: 1 },
-  { partialFilterExpression: { example: true } },
+  { partialFilterExpression: { example: true } }
 );
 ColorSwatchSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const ColorSwatches =
-  (mongoose.models.ColorSwatches as mongoose.Model<IColorSwatch>)
-  || mongoose.model<IColorSwatch>('ColorSwatches', ColorSwatchSchema);
+  (mongoose.models.ColorSwatches as mongoose.Model<IColorSwatch>) ||
+  mongoose.model<IColorSwatch>('ColorSwatches', ColorSwatchSchema);

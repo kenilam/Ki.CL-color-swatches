@@ -11,7 +11,7 @@ import { Animated, Text } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 
 const STAGES = {
   ANIMATING: 'animating',
@@ -21,7 +21,7 @@ const STAGES = {
 
 const Progress: React.FunctionComponent = () => {
   const { t } = useTranslation('color-swatches');
-  const { pending } = useMaker();
+  const { pending } = useMakerContext();
   const { data } = useQuery(
     Kicl_ColorSwatchDocument,
     pending
@@ -33,7 +33,10 @@ const Progress: React.FunctionComponent = () => {
   if (colorSwatch?.failure) {
     return (
       <Text is='p' level='error'>
-        {t('failure', { context: colorSwatch.failure === 'REJECTED' ? 'rejected' : 'unavailable' })}
+        {t('failure', {
+          context:
+            colorSwatch.failure === 'REJECTED' ? 'rejected' : 'unavailable',
+        })}
       </Text>
     );
   }

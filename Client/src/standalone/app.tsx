@@ -4,7 +4,7 @@ import React from 'react';
 import { ApolloProvider } from '@apollo/client/react';
 
 // Routes
-import { Navigate, Route, Router } from 'design/router';
+import { Route, Router } from 'design/router';
 
 // Hooks
 import { useResponsive } from 'design/hooks';
@@ -25,14 +25,7 @@ const Standalone: React.FunctionComponent = () => {
         {/* Inside the session and the client: its language switcher subscribes to the list of languages. */}
         <Header />
         <Router>
-          <Route
-            path='/experiments/color-swatches/*'
-            element={<ColorSwatches />}
-          />
-          <Route
-            path='*'
-            element={<Navigate replace to='/experiments/color-swatches' />}
-          />
+          <Route path='/*' element={<ColorSwatches />} />
         </Router>
       </ApolloProvider>
     </Session>

@@ -93,9 +93,9 @@ type ColorSwatch {
   """The color's name, in the visitor's language. Null until it's named."""
   name: String
   tone: ColorSwatchTone
-  """The path of the photograph, also shown in place of the film with reduced motion."""
+  """The photograph's file name, also shown in place of the film with reduced motion."""
   still: String
-  """The path of the film, an MP4 that loops."""
+  """The film's file name, an MP4 that loops."""
   video: String
   """
   The film has its own sound, the subject's natural sound, which the page plays

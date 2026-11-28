@@ -21,9 +21,9 @@ import { ownerOf } from './visitor.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const PORT = Number(process.env.COLOR_SWATCHES_SERVER_PORT || process.env.PORT) || 3601;
+const PORT =
+  Number(process.env.COLOR_SWATCHES_SERVER_PORT || process.env.PORT) || 3601;
 const DIST = path.join(root, 'Client/dist');
-const MOUNT = '/experiments/color-swatches';
 
 const app = express();
 const httpServer = createServer(app);
@@ -34,7 +34,15 @@ const server = new ApolloServer<Context>({
   introspection: process.env.GRAPHQL_INTROSPECTION === 'true',
   plugins: [
     ApolloServerPluginDrainHttpServer({ httpServer }),
-    { serverWillStart: async () => ({ drainServer: async () => { await cleanup.dispose(); } }) },
+    {
+      serverWillStart: async () => {
+        return {
+          drainServer: async () => {
+            await cleanup.dispose();
+          },
+        };
+      },
+    },
   ],
 });
 
@@ -47,26 +55,41 @@ async function start() {
     express.json({ limit: '12mb' }),
     // After the body parser, which calls next() from a stream callback outside this context.
     async (request, _response, next) => {
-      language.within(await language.accepted(request.headers['accept-language']), next);
+      language.within(
+        await language.accepted(request.headers['accept-language']),
+        next
+      );
     },
     expressMiddleware(server, {
-      context: async ({ req }): Promise<Context> => ({ owner: ownerOf(req.headers.cookie) }),
-    }),
+      context: async ({ req }): Promise<Context> => {
+        return {
+          owner: ownerOf(req.headers.cookie),
+        };
+      },
+    })
   );
 
-  app.use('/internal/runs', tasks.route({ 'color-swatch': runColorSwatchTask }));
+  app.use(
+    '/internal/runs',
+    tasks.route({ 'color-swatch': runColorSwatchTask })
+  );
 
-  app.get(`${storage.FILES_PATH}:name`, storage.serve);
-  app.head(`${storage.FILES_PATH}:name`, storage.serve);
+  app.get('/files/:name', storage.serve);
+  app.head('/files/:name', storage.serve);
 
   app.use(
-    `${MOUNT}/client`,
+    '/client',
     precompressed(DIST),
     express.static(DIST, {
       setHeaders(response, file) {
-        response.setHeader('Cache-Control', file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+        response.setHeader(
+          'Cache-Control',
+          file.includes('/assets/')
+            ? 'public, max-age=31536000, immutable'
+            : 'no-cache'
+        );
       },
-    }),
+    })
   );
 
   httpServer.listen(PORT, () => {

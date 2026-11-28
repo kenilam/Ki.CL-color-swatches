@@ -8,7 +8,7 @@ import { useTranslation } from 'design/hooks';
 import { useRefresh } from './use-refresh';
 
 // Partials
-import { Provider } from './context';
+import { MakerProvider } from './context';
 import { Footer } from './footer';
 import { Header } from './header';
 import { Intro } from './intro';
@@ -28,7 +28,7 @@ const Maker: React.FunctionComponent<Props> = ({ defaultOpen }) => {
   useRefresh();
 
   return (
-    <Provider>
+    <MakerProvider>
       <Sheet
         aria-label={t('action', { context: 'find' })}
         className={CLASS_NAME}
@@ -42,7 +42,7 @@ const Maker: React.FunctionComponent<Props> = ({ defaultOpen }) => {
         <Progress />
       </Sheet>
       <Watch />
-    </Provider>
+    </MakerProvider>
   );
 };
 

@@ -1,6 +1,9 @@
 // API
 import { useMutation } from '@apollo/client/react';
-import { Kicl_ColorSwatchAllowanceDocument, Kicl_ColorSwatchPickDocument } from 'color-swatches/generated/graphql';
+import {
+  Kicl_ColorSwatchAllowanceDocument,
+  Kicl_ColorSwatchPickDocument,
+} from 'color-swatches/generated/graphql';
 
 // Routes
 import { useNavigate } from 'design/router';
@@ -9,17 +12,17 @@ import { useNavigate } from 'design/router';
 import { closeMaker } from 'color-swatches/client/maker/close';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 
 // Constants
-import { usePath } from 'color-swatches/client/context';
+import { useColorSwatchesContext } from 'color-swatches/client/context';
 import { useRefusal } from 'color-swatches/client/maker/make/use-refusal';
 
 const usePick = () => {
   const refusal = useRefusal();
   const navigate = useNavigate();
-  const toPath = usePath();
-  const { pick: form, setPending, setSending } = useMaker();
+  const { toPath } = useColorSwatchesContext();
+  const { pick: form, setPending, setSending } = useMakerContext();
   const [pick] = useMutation(Kicl_ColorSwatchPickDocument, {
     awaitRefetchQueries: true,
     refetchQueries: [Kicl_ColorSwatchAllowanceDocument],

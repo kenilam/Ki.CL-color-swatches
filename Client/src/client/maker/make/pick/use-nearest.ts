@@ -11,12 +11,12 @@ import { useNavigate, useParams } from 'design/router';
 import { nearestOf } from './nearest';
 
 // Constants
-import { usePath } from 'color-swatches/client/context';
+import { useColorSwatchesContext } from 'color-swatches/client/context';
 import { PARAM } from 'color-swatches/client/constants';
 
 const useNearest = () => {
   const navigate = useNavigate();
-  const toPath = usePath();
+  const { toPath } = useColorSwatchesContext();
   const { [PARAM]: current } = useParams();
   const { data } = useQuery(Kicl_ColorSwatchListDocument);
 

@@ -4,7 +4,7 @@ import { mongo, Types } from 'mongoose';
 import type { Context } from 'server/schema.js';
 import { ColorSwatches } from 'server/models.js';
 import * as errors from 'server/errors.js';
-import { startingWith } from 'server/helpers/startingWith.js';
+import { startingWith } from 'server/helpers/starting-with.js';
 import { ColorSwatchSource, ColorSwatchStatus } from 'server/types.js';
 import { nameFor } from './name.js';
 import * as notify from './notify.js';
@@ -34,14 +34,25 @@ function busyOnDuplicate(error: unknown): never {
   throw error;
 }
 
-export default {
+const resolvers = {
   ColorSwatch: {
-    name: (colorSwatch: ColorSwatchResult) => nameFor(colorSwatch),
-    failure: (colorSwatch: ColorSwatchResult) =>
-      colorSwatch.failure ? colorSwatch.failure.toUpperCase() : null,
-    mine: (colorSwatch: ColorSwatchResult, _: unknown, context: Context) =>
-      Boolean(colorSwatch.ownerGUID) && colorSwatch.ownerGUID === context.owner,
-    tone: (colorSwatch: ColorSwatchResult) => (colorSwatch.tone ? { ...colorSwatch.tone, id: colorSwatch.id } : null),
+    name: (colorSwatch: ColorSwatchResult) => {
+      return nameFor(colorSwatch);
+    },
+    failure: (colorSwatch: ColorSwatchResult) => {
+      return colorSwatch.failure ? colorSwatch.failure.toUpperCase() : null;
+    },
+    mine: (colorSwatch: ColorSwatchResult, _: unknown, context: Context) => {
+      return (
+        Boolean(colorSwatch.ownerGUID) &&
+        colorSwatch.ownerGUID === context.owner
+      );
+    },
+    tone: (colorSwatch: ColorSwatchResult) => {
+      return colorSwatch.tone
+        ? { ...colorSwatch.tone, id: colorSwatch.id }
+        : null;
+    },
   },
   Query: {
     colorSwatch: async (_: unknown, args: { id: string }, context: Context) => {
@@ -60,8 +71,9 @@ export default {
     colorSwatchList: async (_: unknown, __: unknown, context: Context) => {
       requireOwner(context);
 
-      const colorSwatches = await ColorSwatches
-        .find({ status: ColorSwatchStatus.Ready })
+      const colorSwatches = await ColorSwatches.find({
+        status: ColorSwatchStatus.Ready,
+      })
         .sort({ startedAt: -1 })
         .limit(LIST)
         .lean();
@@ -73,15 +85,19 @@ export default {
 
       await recoverStalled({ startedBy: owner });
 
-      const colorSwatches = await ColorSwatches.find({ ownerGUID: owner }).sort({ createdAt: -1 }).lean();
+      const colorSwatches = await ColorSwatches.find({ ownerGUID: owner })
+        .sort({ createdAt: -1 })
+        .lean();
 
       return colorSwatches.map(toResult);
     },
     colorSwatchPicks: async (_: unknown, __: unknown, context: Context) => {
       requireOwner(context);
 
-      const picks = await ColorSwatches
-        .find({ source: ColorSwatchSource.Pick, status: { $ne: ColorSwatchStatus.Failed } })
+      const picks = await ColorSwatches.find({
+        source: ColorSwatchSource.Pick,
+        status: { $ne: ColorSwatchStatus.Failed },
+      })
         .sort({ createdAt: 1 })
         .lean();
 
@@ -90,8 +106,10 @@ export default {
     colorSwatchExamples: async (_: unknown, __: unknown, context: Context) => {
       requireOwner(context);
 
-      const examples = await ColorSwatches
-        .find({ example: true, status: ColorSwatchStatus.Ready })
+      const examples = await ColorSwatches.find({
+        example: true,
+        status: ColorSwatchStatus.Ready,
+      })
         .sort({ createdAt: 1 })
         .limit(EXAMPLES)
         .lean();
@@ -128,7 +146,10 @@ export default {
 
       await recoverStalled({ source: ColorSwatchSource.Pick, hex });
 
-      const existing = await ColorSwatches.findOne({ source: ColorSwatchSource.Pick, hex }).lean();
+      const existing = await ColorSwatches.findOne({
+        source: ColorSwatchSource.Pick,
+        hex,
+      }).lean();
 
       if (existing && existing.status !== ColorSwatchStatus.Failed) {
         if (existing.status === ColorSwatchStatus.Making) {
@@ -145,24 +166,45 @@ export default {
   },
   Subscription: {
     colorSwatchUpdated: {
-      subscribe: (_parent: unknown, args: { id: string }, context?: Context) => startingWith(
-        withFilter(
-          (_parent, _args, context?: Context) => {
-            if (!context) {
-              throw errors.Unauthenticated();
+      subscribe: (
+        _parent: unknown,
+        args: { id: string },
+        context?: Context
+      ) => {
+        return startingWith(
+          withFilter(
+            (_parent, _args, context?: Context) => {
+              if (!context) {
+                throw errors.Unauthenticated();
+              }
+              requireOwner(context);
+              return colorSwatchPubSub.asyncIterableIterator(
+                COLOR_SWATCH_UPDATED
+              );
+            },
+            (
+              payload: { colorSwatchUpdated?: ColorSwatchResult } | undefined,
+              variables: { id?: string } | undefined
+            ) => {
+              return Boolean(
+                payload?.colorSwatchUpdated &&
+                payload.colorSwatchUpdated.id === variables?.id
+              );
             }
-            requireOwner(context);
-            return colorSwatchPubSub.asyncIterableIterator(COLOR_SWATCH_UPDATED);
-          },
-          (payload: { colorSwatchUpdated?: ColorSwatchResult } | undefined, variables: { id?: string } | undefined) =>
-            Boolean(payload?.colorSwatchUpdated && payload.colorSwatchUpdated.id === variables?.id),
-        )(undefined, args, context),
-        async () => {
-          const colorSwatch = Types.ObjectId.isValid(args.id) ? await ColorSwatches.findById(args.id).lean() : null;
+          )(undefined, args, context),
+          async () => {
+            const colorSwatch = Types.ObjectId.isValid(args.id)
+              ? await ColorSwatches.findById(args.id).lean()
+              : null;
 
-          return colorSwatch ? [{ colorSwatchUpdated: toResult(colorSwatch) }] : [];
-        },
-      ),
+            return colorSwatch
+              ? [{ colorSwatchUpdated: toResult(colorSwatch) }]
+              : [];
+          }
+        );
+      },
     },
   },
 };
+
+export { resolvers };

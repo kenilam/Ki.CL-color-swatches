@@ -1,5 +1,5 @@
 /**
- * Chooses the color swatches every visitor sees first on Color color swatch's home page, and
+ * Chooses the color swatches every visitor sees first on the page's index, and
  * makes ready color swatches' films again.
  *
  * Run (MONGODB_DATABASE picks the database, as for the server):
@@ -36,45 +36,82 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const MAX_EXAMPLES = 5;
 
 async function examples(database: string, hexes: string[]): Promise<void> {
-  if (!hexes.length || hexes.length > MAX_EXAMPLES || !hexes.every((hex) => HEX.test(hex))) {
+  if (
+    !hexes.length ||
+    hexes.length > MAX_EXAMPLES ||
+    !hexes.every((hex) => {
+      return HEX.test(hex);
+    })
+  ) {
     throw new Error(USAGE);
   }
 
-  const wanted = hexes.map((hex) => hex.toUpperCase());
-  const ready = await ColorSwatches.find({ source: ColorSwatchSource.Pick, status: ColorSwatchStatus.Ready, hex: { $in: wanted } })
+  const wanted = hexes.map((hex) => {
+    return hex.toUpperCase();
+  });
+  const ready = await ColorSwatches.find({
+    source: ColorSwatchSource.Pick,
+    status: ColorSwatchStatus.Ready,
+    hex: { $in: wanted },
+  })
     .select('hex')
     .lean();
-  const missing = wanted.filter((hex) => !ready.some((colorSwatch) => colorSwatch.hex === hex));
+  const missing = wanted.filter((hex) => {
+    return !ready.some((colorSwatch) => {
+      return colorSwatch.hex === hex;
+    });
+  });
 
   if (missing.length) {
-    throw new Error(`No ready swatch for ${missing.join(', ')} in ${database}. Pick those colors on the page first.`);
+    throw new Error(
+      `No ready swatch for ${missing.join(', ')} in ${database}. Pick those colors on the page first.`
+    );
   }
 
   await ColorSwatches.updateMany({ example: true }, { example: false });
-  await ColorSwatches.updateMany({ source: ColorSwatchSource.Pick, hex: { $in: wanted } }, { example: true });
+  await ColorSwatches.updateMany(
+    { source: ColorSwatchSource.Pick, hex: { $in: wanted } },
+    { example: true }
+  );
 
-  console.log(`${wanted.length} swatch(es) are the examples in ${database}: ${wanted.join(', ')}.`);
+  console.log(
+    `${wanted.length} swatch(es) are the examples in ${database}: ${wanted.join(', ')}.`
+  );
 }
 
 async function refilm(ids: string[]): Promise<void> {
-  const colorSwatches = await ColorSwatches.find({ status: ColorSwatchStatus.Ready, ...(ids.length ? { _id: { $in: ids } } : {}) })
+  const colorSwatches = await ColorSwatches.find({
+    status: ColorSwatchStatus.Ready,
+    ...(ids.length ? { _id: { $in: ids } } : {}),
+  })
     .select('hex name motion scene sound still')
     .lean();
 
   for (const colorSwatch of colorSwatches) {
     if (!colorSwatch.still || !colorSwatch.motion || !colorSwatch.scene) {
-      console.log(`${colorSwatch.hex} has no photograph or motion, so it was left as it is.`);
+      console.log(
+        `${colorSwatch.hex} has no photograph or motion, so it was left as it is.`
+      );
       continue;
     }
 
-    const { audio, original, video } = await makeFilm(String(colorSwatch._id), await readStored(colorSwatch.still), {
-      motion: colorSwatch.motion,
-      scene: colorSwatch.scene,
-      sound: colorSwatch.sound ?? undefined,
-    });
+    const { audio, original, video } = await makeFilm(
+      String(colorSwatch._id),
+      await readStored(colorSwatch.still),
+      {
+        motion: colorSwatch.motion,
+        scene: colorSwatch.scene,
+        sound: colorSwatch.sound ?? undefined,
+      }
+    );
 
-    await ColorSwatches.updateOne({ _id: colorSwatch._id }, { audio, original, video });
-    console.log(`${colorSwatch.hex} "${colorSwatch.name}" has a new film ${audio ? 'with' : 'without'} sound: ${video}`);
+    await ColorSwatches.updateOne(
+      { _id: colorSwatch._id },
+      { audio, original, video }
+    );
+    console.log(
+      `${colorSwatch.hex} "${colorSwatch.name}" has a new film ${audio ? 'with' : 'without'} sound: ${video}`
+    );
   }
 }
 
@@ -83,23 +120,44 @@ async function resound(ids: string[]): Promise<void> {
     throw new Error(USAGE);
   }
 
-  const colorSwatches = await ColorSwatches.find({ _id: { $in: ids }, original: { $ne: null } }).select('hex name original').lean();
+  const colorSwatches = await ColorSwatches.find({
+    _id: { $in: ids },
+    original: { $ne: null },
+  })
+    .select('hex name original')
+    .lean();
 
   for (const colorSwatch of colorSwatches) {
-    const film = await encodeSound(await readStored(String(colorSwatch.original)));
-    const video = await persistVideo({ id: String(colorSwatch._id), buffer: film.buffer });
+    const film = await encodeSound(
+      await readStored(String(colorSwatch.original))
+    );
+    const video = await persistVideo({
+      id: String(colorSwatch._id),
+      buffer: film.buffer,
+    });
 
-    await ColorSwatches.updateOne({ _id: colorSwatch._id }, { audio: film.audio, video });
-    console.log(`${colorSwatch.hex} "${colorSwatch.name}" has its sound cleaned again ${film.audio ? 'with' : 'without'} sound: ${video}`);
+    await ColorSwatches.updateOne(
+      { _id: colorSwatch._id },
+      { audio: film.audio, video }
+    );
+    console.log(
+      `${colorSwatch.hex} "${colorSwatch.name}" has its sound cleaned again ${film.audio ? 'with' : 'without'} sound: ${video}`
+    );
   }
 }
 
 async function run(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   const commands: Record<string, () => Promise<void>> = {
-    examples: () => examples(mongoose.connection.name, rest),
-    refilm: () => refilm(rest),
-    resound: () => resound(rest),
+    examples: () => {
+      return examples(mongoose.connection.name, rest);
+    },
+    refilm: () => {
+      return refilm(rest);
+    },
+    resound: () => {
+      return resound(rest);
+    },
   };
 
   if (!command || !commands[command]) {
@@ -115,4 +173,6 @@ run()
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => {
+    return mongoose.disconnect();
+  });

@@ -1,6 +1,6 @@
-# Color color swatches
+# Color swatches
 
-`/experiments/color swatch` opens a preset color swatch: white in the light theme, black
+The page's index opens a preset color swatch: white in the light theme, black
 in the dark. A color swatch is a color with a name, a photograph in that color, a
 looping film of the photograph with its own sound, and a tone the browser
 plays under it. The page shows the film full screen behind a
@@ -16,8 +16,8 @@ swatch and shows it.
 - **`home/`** is the index route. It replaces itself with the preset for the
   visitor's theme, or shows the sheet open when there is none. The presets are
   the API's examples (`make examples HEXES="#FFFFFF #000000"`), and
-  `use-preset.ts` picks the one whose color suits the theme. The experiments
-  page shows the same preset's film, and switches it with the theme.
+  `use-preset.ts` picks the one whose color suits the theme. The preview
+  shows the same preset's film, and switches it with the theme.
 - **`card/`** is the `:id` route: a banner with the back link, the button that
   opens the sheet, the chip and a chevron to the "How it was made" article
   below it, then the sheet. The article's steps are four across, two by two
@@ -85,7 +85,7 @@ swatch and shows it.
   page. The footer says who can see a
   color swatch, beside the button or the badge.
 - **`film/`** shows a color swatch's film, or its still until the film is ready and
-  with reduced motion. The color swatch page and the experiments page share it.
+  with reduced motion. The page and the preview share it.
 - **`use-theme.ts`** gives the light theme to a color swatch whose color is light,
   measured by WCAG relative luminance, and the dark theme otherwise. The back
   link and the button over the film follow it; the chip is always paper.

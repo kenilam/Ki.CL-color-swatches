@@ -5,7 +5,7 @@ const NAMESPACE = 'color-swatches';
 const SESSION_ENDED = 'kicl:session-ended';
 
 /** Root of every class this remote owns. */
-const CLASS_NAME = 'kicl--experiments--color-swatches';
+const CLASS_NAME = 'kicl--color-swatches';
 
 // The tone's level in decibels, and the film's own sound as a share of it.
 const TONE_LEVEL = -26;

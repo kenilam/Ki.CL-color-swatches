@@ -1,12 +1,12 @@
 import * as v from 'valibot';
 
-import { runProviderFailover, UnusableReplyError } from 'server/AI/failover.js';
-import { buildWideImageProviders } from 'server/AI/image/index.js';
-import { parseModelList } from 'server/AI/modelList.js';
-import type { GeneratedImage } from 'server/AI/image/types.js';
-import { buildVisionProviders } from 'server/AI/vision/index.js';
-import { imageContentType } from 'server/helpers/imageFormat.js';
-import { parseModelJson } from 'server/helpers/parseModelJson.js';
+import { runProviderFailover, UnusableReplyError } from 'server/ai/failover.js';
+import { buildWideImageProviders } from 'server/ai/image/index.js';
+import { parseModelList } from 'server/ai/model-list.js';
+import type { GeneratedImage } from 'server/ai/image/types.js';
+import { buildVisionProviders } from 'server/ai/vision/index.js';
+import { imageContentType } from 'server/helpers/image-format.js';
+import { parseModelJson } from 'server/helpers/parse-model-json.js';
 import type { Description } from './describe.js';
 import { SCORE, stillPrompt } from './prompt.js';
 
@@ -33,11 +33,13 @@ function attempts(): number {
   return Number.isInteger(value) && value >= 1 ? value : 2;
 }
 
-const passes = ({ clean, colour, photo, subject }: Score) =>
-  clean && Math.min(colour, photo) >= PASS && subject >= SUBJECT_PASS;
+const passes = ({ clean, colour, photo, subject }: Score) => {
+  return clean && Math.min(colour, photo) >= PASS && subject >= SUBJECT_PASS;
+};
 
-const overall = (score: Score | null) =>
-  score && score.clean ? score.colour + score.photo + score.subject : 0;
+const overall = (score: Score | null) => {
+  return score && score.clean ? score.colour + score.photo + score.subject : 0;
+};
 
 function imageModels(): string[] {
   const models = parseModelList(process.env.COLOR_SWATCH_IMAGE_MODELS);
@@ -45,7 +47,11 @@ function imageModels(): string[] {
 }
 
 // Null when no reviewer answered, so the still is kept unreviewed rather than given a made-up pass.
-async function review(image: Buffer, hex: string, description: Description): Promise<Score | null> {
+async function review(
+  image: Buffer,
+  hex: string,
+  description: Description
+): Promise<Score | null> {
   const providers = buildVisionProviders({
     system: SCORE,
     user: `The colour is ${description.name} (${hex}). The brief was: ${description.scene}`,
@@ -57,19 +63,24 @@ async function review(image: Buffer, hex: string, description: Description): Pro
 
   try {
     return await runProviderFailover(
-      providers.map((provider) => ({
-        ...provider,
-        run: async () => {
-          const parsed = v.safeParse(ScoreSchema, parseModelJson(await provider.run()));
+      providers.map((provider) => {
+        return {
+          ...provider,
+          run: async () => {
+            const parsed = v.safeParse(
+              ScoreSchema,
+              parseModelJson(await provider.run())
+            );
 
-          if (!parsed.success) {
-            throw new UnusableReplyError('The review could not be read');
-          }
+            if (!parsed.success) {
+              throw new UnusableReplyError('The review could not be read');
+            }
 
-          return parsed.output;
-        },
-      })),
-      'vision',
+            return parsed.output;
+          },
+        };
+      }),
+      'vision'
     );
   } catch (error) {
     console.warn(`${LOG} no review: ${(error as Error).message}`);
@@ -77,18 +88,26 @@ async function review(image: Buffer, hex: string, description: Description): Pro
   }
 }
 
-export async function drawStill(hex: string, description: Description): Promise<GeneratedImage> {
+export async function drawStill(
+  hex: string,
+  description: Description
+): Promise<GeneratedImage> {
   let best: Candidate | null = null;
   let notes: string[] = [];
 
   for (let attempt = 1; attempt <= attempts(); attempt += 1) {
     const image = await runProviderFailover(
-      buildWideImageProviders(stillPrompt(hex, description, notes), imageModels()),
-      'image',
+      buildWideImageProviders(
+        stillPrompt(hex, description, notes),
+        imageModels()
+      ),
+      'image'
     );
     const score = await review(image.buffer, hex, description);
 
-    console.log(`${LOG} still ${attempt} ${image.generator} ${score ? JSON.stringify(score) : 'unreviewed'}`);
+    console.log(
+      `${LOG} still ${attempt} ${image.generator} ${score ? JSON.stringify(score) : 'unreviewed'}`
+    );
 
     if (!best || overall(score) > overall(best.score)) {
       best = { image, score };

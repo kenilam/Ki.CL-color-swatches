@@ -17,9 +17,9 @@ const usePreset = () => {
   }
 
   const examples = data.colorSwatchExamples;
-  const matches = examples.find(
-    ({ hex }) => hex !== null && isLight(hex) === (theme === 'light')
-  );
+  const matches = examples.find(({ hex }) => {
+    return hex !== null && isLight(hex) === (theme === 'light');
+  });
 
   return matches ?? examples[0] ?? null;
 };

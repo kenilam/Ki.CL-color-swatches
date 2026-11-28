@@ -1,7 +1,7 @@
 // The banner's progress as it scrolls away.
-.kicl--experiments--color-swatches__card {
+.kicl--color-swatches__card {
   @supports (animation-timeline: view()) {
-    view-timeline: --kicl--experiments--color-swatches__card block;
+    view-timeline: --kicl--color-swatches__card block;
     view-timeline-inset: 0;
   }
 
@@ -10,15 +10,15 @@
   &__drift {
     @supports (animation-timeline: view()) {
       @media (prefers-reduced-motion: no-preference) {
-        animation: kicl--experiments--color-swatches__card--drift linear both;
+        animation: kicl--color-swatches__card--drift linear both;
         animation-range: exit;
-        animation-timeline: --kicl--experiments--color-swatches__card;
+        animation-timeline: --kicl--color-swatches__card;
       }
     }
   }
 }
 
-@keyframes kicl--experiments--color-swatches__card--drift {
+@keyframes kicl--color-swatches__card--drift {
   25% {
     opacity: 0;
   }

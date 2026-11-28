@@ -1,9 +1,18 @@
 import { GraphQLError, type GraphQLErrorExtensions } from 'graphql';
 
 // A code and a reason; the remote puts them into words.
-const refusal = (extensions: GraphQLErrorExtensions) =>
-  new GraphQLError(String(extensions.reason ?? extensions.code), { extensions });
+const refusal = (extensions: GraphQLErrorExtensions) => {
+  return new GraphQLError(String(extensions.reason ?? extensions.code), {
+    extensions,
+  });
+};
 
-export const BadUserInput = (extensions: GraphQLErrorExtensions) => refusal({ ...extensions, code: 'BAD_USER_INPUT' });
-export const TooManyRequests = (extensions: GraphQLErrorExtensions) => refusal({ ...extensions, code: 'TOO_MANY_REQUESTS' });
-export const Unauthenticated = () => refusal({ code: 'UNAUTHENTICATED' });
+export const BadUserInput = (extensions: GraphQLErrorExtensions) => {
+  return refusal({ ...extensions, code: 'BAD_USER_INPUT' });
+};
+export const TooManyRequests = (extensions: GraphQLErrorExtensions) => {
+  return refusal({ ...extensions, code: 'TOO_MANY_REQUESTS' });
+};
+export const Unauthenticated = () => {
+  return refusal({ code: 'UNAUTHENTICATED' });
+};

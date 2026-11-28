@@ -32,31 +32,41 @@ const voicesOf = (Tone: Tone, timbre: ColorSwatchTimbre) => {
   };
 
   const VOICES = {
-    AIR: () => ({
-      bed: pad('fatsine', 5),
-      breath: true,
-      melody: pluck(1, 0.5, 3),
-    }),
-    BELL: () => ({
-      bed: pad('fattriangle', 4),
-      breath: false,
-      melody: pluck(3.01, 10, 4),
-    }),
-    DRONE: () => ({
-      bed: pad('fattriangle', 7),
-      breath: false,
-      melody: pluck(1, 1, 5),
-    }),
-    GLASS: () => ({
-      bed: pad('fatsine', 3),
-      breath: false,
-      melody: pluck(2, 2.5, 2.5),
-    }),
-    PAD: () => ({
-      bed: pad('fatsawtooth', 4),
-      breath: false,
-      melody: pluck(1, 1.5, 2),
-    }),
+    AIR: () => {
+      return {
+        bed: pad('fatsine', 5),
+        breath: true,
+        melody: pluck(1, 0.5, 3),
+      };
+    },
+    BELL: () => {
+      return {
+        bed: pad('fattriangle', 4),
+        breath: false,
+        melody: pluck(3.01, 10, 4),
+      };
+    },
+    DRONE: () => {
+      return {
+        bed: pad('fattriangle', 7),
+        breath: false,
+        melody: pluck(1, 1, 5),
+      };
+    },
+    GLASS: () => {
+      return {
+        bed: pad('fatsine', 3),
+        breath: false,
+        melody: pluck(2, 2.5, 2.5),
+      };
+    },
+    PAD: () => {
+      return {
+        bed: pad('fatsawtooth', 4),
+        breath: false,
+        melody: pluck(1, 1.5, 2),
+      };
+    },
   };
 
   return VOICES[timbre]();

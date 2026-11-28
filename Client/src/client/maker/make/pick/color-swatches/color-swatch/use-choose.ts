@@ -5,10 +5,10 @@ import { useResponsive } from 'design/hooks';
 import { closeMaker } from 'color-swatches/client/maker/close';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 
 const useChoose = () => {
-  const { pick } = useMaker();
+  const { pick } = useMakerContext();
   const { isNarrow } = useResponsive();
 
   return (hex: string) => {

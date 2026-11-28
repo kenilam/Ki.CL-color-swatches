@@ -1,8 +1,17 @@
 import { useEffect } from 'react';
 
 // API
-import { skipToken, useApolloClient, useQuery, useSubscription } from '@apollo/client/react';
-import { Kicl_ColorSwatchAllowanceDocument, Kicl_ColorSwatchDocument, Kicl_ColorSwatchUpdatedDocument } from 'color-swatches/generated/graphql';
+import {
+  skipToken,
+  useApolloClient,
+  useQuery,
+  useSubscription,
+} from '@apollo/client/react';
+import {
+  Kicl_ColorSwatchAllowanceDocument,
+  Kicl_ColorSwatchDocument,
+  Kicl_ColorSwatchUpdatedDocument,
+} from 'color-swatches/generated/graphql';
 
 // Routes
 import { useNavigate } from 'design/router';
@@ -11,22 +20,23 @@ import { useNavigate } from 'design/router';
 import { closeMaker } from 'color-swatches/client/maker/close';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 
 // Constants
-import { usePath } from 'color-swatches/client/context';
+import { useColorSwatchesContext } from 'color-swatches/client/context';
 
 // Opens a new color swatch once its photograph exists, not before, wherever the sheet is.
 const Watch: React.FunctionComponent = () => {
   const client = useApolloClient();
   const navigate = useNavigate();
-  const toPath = usePath();
-  const { pending, setPending } = useMaker();
+  const { toPath } = useColorSwatchesContext();
+  const { pending, setPending } = useMakerContext();
   const { data } = useQuery(
     Kicl_ColorSwatchDocument,
     pending ? { variables: { id: pending } } : skipToken
   );
-  const colorSwatch = data?.colorSwatch?.id === pending ? data.colorSwatch : null;
+  const colorSwatch =
+    data?.colorSwatch?.id === pending ? data.colorSwatch : null;
   const status = colorSwatch?.status;
 
   useSubscription(Kicl_ColorSwatchUpdatedDocument, {
@@ -40,7 +50,9 @@ const Watch: React.FunctionComponent = () => {
       return;
     }
 
-    void client.refetchQueries({ include: [Kicl_ColorSwatchAllowanceDocument] });
+    void client.refetchQueries({
+      include: [Kicl_ColorSwatchAllowanceDocument],
+    });
   }, [client, status]);
 
   useEffect(() => {

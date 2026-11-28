@@ -12,13 +12,13 @@ import { useCard } from 'color-swatches/client/use-card';
 import { useTone } from './use-tone';
 
 // Context
-import { useFilm } from 'color-swatches/film/context';
+import { useFilmContext } from 'color-swatches/film/context';
 
 // Turns the color swatch's sound on and off: its tone, with the film's own sound over it. Hidden until the color swatch is made and its film can play.
 const Sound: React.FunctionComponent = () => {
   const { t } = useTranslation('color-swatches');
   const card = useCard();
-  const film = useFilm();
+  const film = useFilmContext();
   const loading = useTone();
 
   if (!film || film.loading || card?.stage || (!card?.audio && !card?.tone)) {

@@ -8,7 +8,7 @@ import { Field } from './field';
 import { ColorSwatches } from './color-swatches';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 
 // Hooks
 import { usePick } from './use-pick';
@@ -18,7 +18,7 @@ import { FORM } from 'color-swatches/client/maker/constants';
 
 const Pick: React.FunctionComponent = () => {
   const { form, submit } = usePick();
-  const { busy } = useMaker();
+  const { busy } = useMakerContext();
 
   return (
     <Form {...form} id={FORM} onSubmit={submit}>

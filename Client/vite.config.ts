@@ -21,8 +21,8 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    // Ki.CL forwards `/experiments/color-swatches/client` to this remote, built or dev, so every module sits under it.
-    base: '/experiments/color-swatches/client/',
+    // Relative, so the remote works wherever the host places it.
+    base: './',
     envDir,
     // Only the Turnstile site key reaches the browser; the rest stays server-side.
     envPrefix: ['TURNSTILE_SITE_KEY'],
@@ -33,8 +33,9 @@ export default defineConfig(({ command, mode }) => {
           // is repeated at the top of each file, as Ki.CL and the design system do, so it holds
           // whichever stylesheet loads first. Keep it the same as `LAYERS` in Ki.CL's
           // `App/.client/helper/get-style-layer.ts`.
-          additionalData: (source: string) =>
-            `@layer reset, base, layout, components, wrappers, views, utilities;@layer views {${source}}`,
+          additionalData: (source: string) => {
+            return `@layer reset, base, layout, components, wrappers, views, utilities;@layer views {${source}}`;
+          },
         },
       },
     },
@@ -48,12 +49,12 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
-        // The page, with routes relative to its mount, and its art for the host's experiments page and home page.
+        // The page, with routes relative to wherever the host places it, and the preview the host shows elsewhere.
         exposes: {
           './client': './src/client/index.tsx',
           './preview': './src/preview/index.tsx',
         },
-        // The same paths Ki.CL loads them from, so one build works in both.
+        // Where the standalone page mounts them; inside Ki.CL, Ki.CL points them at its own addresses.
         remotes: {
           design: {
             type: 'module',
@@ -90,7 +91,12 @@ export default defineConfig(({ command, mode }) => {
     ],
     resolve: {
       // The remote's own name, so the types Ki.CL downloads keep paths it can resolve.
-      alias: [{ find: /^color-swatches\//, replacement: `${path.resolve(root, 'src')}/` }],
+      alias: [
+        {
+          find: /^color-swatches\//,
+          replacement: `${path.resolve(root, 'src')}/`,
+        },
+      ],
     },
     server: {
       port: Number(env.PORT) || 3600,

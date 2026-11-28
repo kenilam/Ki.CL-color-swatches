@@ -1,6 +1,6 @@
-import { runProviderFailover } from 'server/AI/failover.js';
-import { buildLoopProviders } from 'server/AI/video/index.js';
-import { imageContentType } from 'server/helpers/imageFormat.js';
+import { runProviderFailover } from 'server/ai/failover.js';
+import { buildLoopProviders } from 'server/ai/video/index.js';
+import { imageContentType } from 'server/helpers/image-format.js';
 import type { Description } from './describe.js';
 import { encodeFilm } from './encode.js';
 import { persistOriginal, persistVideo } from './persist.js';
