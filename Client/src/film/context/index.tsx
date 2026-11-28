@@ -6,7 +6,7 @@ import React, {
   useState,
 } from 'react';
 
-type Value = {
+type ContextValue = {
   loading: boolean;
   muted: boolean;
   paused: boolean;
@@ -15,10 +15,12 @@ type Value = {
   setPaused: (paused: boolean) => void;
 };
 
-const FilmContext = createContext<Value | null>(null);
+const Context = createContext<ContextValue | null>(null);
 
 // Whether the film can play yet, and whether the visitor paused it and turned its sound on, shared by the film and the chip's buttons.
-const Provider: React.FunctionComponent<PropsWithChildren> = ({ children }) => {
+const FilmProvider: React.FunctionComponent<PropsWithChildren> = ({
+  children,
+}) => {
   const [loading, setLoading] = useState(true);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -27,12 +29,12 @@ const Provider: React.FunctionComponent<PropsWithChildren> = ({ children }) => {
     [loading, muted, paused]
   );
 
-  return <FilmContext.Provider value={value}>{children}</FilmContext.Provider>;
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 };
 
-// Null outside a provider, as on the experiments page, where the film plays without sound.
-const useFilm = () => {
-  return useContext(FilmContext);
+// Null outside a provider, as in the preview, where the film plays without sound.
+const useFilmContext = () => {
+  return useContext(Context);
 };
 
-export { Provider, useFilm };
+export { FilmProvider, useFilmContext };

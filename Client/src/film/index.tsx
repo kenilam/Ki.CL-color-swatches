@@ -17,6 +17,9 @@ import { usePlay } from './use-play';
 // Styles
 import './styles.scss';
 
+// Files
+import { toFile } from 'color-swatches/files';
+
 // Constants
 import { CLASS_NAME as VIEW } from 'color-swatches/constants';
 
@@ -46,7 +49,7 @@ const Film: React.FunctionComponent<Props> = ({ id }) => {
   );
 
   if (!video || prefersReducedMotion) {
-    return <Image alt='' className={className} data={still} />;
+    return <Image alt='' className={className} data={toFile(still)} />;
   }
 
   return (
@@ -57,9 +60,9 @@ const Film: React.FunctionComponent<Props> = ({ id }) => {
       loop
       muted
       playsInline
-      poster={still}
+      poster={toFile(still)}
       ref={ref}
-      src={video}
+      src={toFile(video)}
     />
   );
 };

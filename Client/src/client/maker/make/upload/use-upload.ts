@@ -2,7 +2,10 @@ import { useMemo } from 'react';
 
 // API
 import { useMutation } from '@apollo/client/react';
-import { Kicl_ColorSwatchAllowanceDocument, Kicl_ColorSwatchUploadDocument } from 'color-swatches/generated/graphql';
+import {
+  Kicl_ColorSwatchAllowanceDocument,
+  Kicl_ColorSwatchUploadDocument,
+} from 'color-swatches/generated/graphql';
 
 // Components
 import { useForm, valibotResolver } from 'design/components';
@@ -11,7 +14,7 @@ import { useForm, valibotResolver } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 import { useRefusal } from 'color-swatches/client/maker/make/use-refusal';
 
 // Schema
@@ -29,7 +32,7 @@ const toBase64 = (file: File) =>
 const useUpload = () => {
   const refusal = useRefusal();
   const { t } = useTranslation('color-swatches');
-  const { setPending, setSending } = useMaker();
+  const { setPending, setSending } = useMakerContext();
   const schema = useMemo(() => uploadSchema(t), [t]);
   const form = useForm<UploadValues>({ resolver: valibotResolver(schema) });
   const [upload] = useMutation(Kicl_ColorSwatchUploadDocument, {

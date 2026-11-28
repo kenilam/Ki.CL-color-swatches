@@ -2,10 +2,10 @@
 // frosted with grain from SVG turbulence (`::before`), and the swatch's color
 // pooling at its foot, under the paper's lip (`::after`). The chip's color is
 // the swatch's, set on the element.
-.kicl--experiments--color-swatches__chip {
-  $pane: --kicl--experiments--color-swatches__chip__pane;
+.kicl--color-swatches__chip {
+  $pane: --kicl--color-swatches__chip__pane;
   $shade: color-mix(in srgb, var(--kicl-color-black-pure) 24%, transparent);
-  $exit: --kicl--experiments--color-swatches__card;
+  $exit: --kicl--color-swatches__card;
   $pool:
     currentcolor 15%,
     color-mix(in oklab, currentcolor 70%, transparent) 45%,
@@ -60,14 +60,14 @@
   // the frost off from the film.
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      animation: kicl--experiments--color-swatches__chip--drift linear both;
+      animation: kicl--color-swatches__chip--drift linear both;
       animation-range: exit;
       animation-timeline: $exit;
 
       &::before,
       &::after,
       > * {
-        animation: kicl--experiments--color-swatches__chip--fade linear both;
+        animation: kicl--color-swatches__chip--fade linear both;
         animation-range: exit;
         animation-timeline: $exit;
       }
@@ -75,7 +75,7 @@
   }
 }
 
-@keyframes kicl--experiments--color-swatches__chip--drift {
+@keyframes kicl--color-swatches__chip--drift {
   25% {
     border-color: transparent;
   }
@@ -86,7 +86,7 @@
   }
 }
 
-@keyframes kicl--experiments--color-swatches__chip--fade {
+@keyframes kicl--color-swatches__chip--fade {
   25%,
   100% {
     opacity: 0;

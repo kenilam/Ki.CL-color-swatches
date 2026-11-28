@@ -3,26 +3,25 @@ import React from 'react';
 // Libraries
 import classNames from 'classnames';
 
-// Components
-import { BackLink } from 'design/components';
+// Routes
+import { useMatches } from 'design/router';
 
-// Hooks
-import { useTranslation } from 'design/hooks';
-
-// Constants
-import { useBase } from 'color-swatches/client/context';
+// The host puts the back link on the route it places the page under, as React Router's breadcrumbs do, so the unit
+// knows neither its parent's address nor its words.
+type Handle = { back?: (props: { className: string }) => React.ReactNode };
 
 const Back: React.FunctionComponent = () => {
-  const { t } = useTranslation('color-swatches');
-  const experiments = useBase().replace(/\/[^/]+$/, '') || '/';
+  const back = useMatches()
+    .map(({ handle }) => (handle as Handle | undefined)?.back)
+    .findLast(Boolean);
 
-  return (
-    <BackLink
-      className={classNames('kicl-align-self-start', 'kicl-position-relative')}
-      label={t('experiments')}
-      to={experiments}
-    />
-  );
+  if (!back) {
+    return null;
+  }
+
+  return back({
+    className: classNames('kicl-align-self-start', 'kicl-position-relative'),
+  });
 };
 
 export { Back };

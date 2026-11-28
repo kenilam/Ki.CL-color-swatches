@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 // Context
-import { useFilm } from './context';
+import { useFilmContext } from './context';
 
 // Constants
 import { FILM_SHARE, TONE_LEVEL } from 'color-swatches/constants';
@@ -13,7 +13,7 @@ const VOLUME = FILM_SHARE * 10 ** (TONE_LEVEL / 20);
 // its own stays muted.
 const usePlay = (src?: string | null, audio?: boolean) => {
   const ref = useRef<HTMLElement>(null);
-  const film = useFilm();
+  const film = useFilmContext();
   const paused = film?.paused ?? false;
   const muted = film?.muted ?? true;
   const setLoading = film?.setLoading;

@@ -21,8 +21,8 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    // Ki.CL forwards `/experiments/color-swatches/client` to this remote, built or dev, so every module sits under it.
-    base: '/experiments/color-swatches/client/',
+    // Relative, so the remote works wherever the host places it.
+    base: './',
     envDir,
     // Only the Turnstile site key reaches the browser; the rest stays server-side.
     envPrefix: ['TURNSTILE_SITE_KEY'],
@@ -48,7 +48,7 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
-        // The page, with routes relative to its mount, and its art for the host's experiments page and home page.
+        // The page, with routes relative to wherever the host places it, and the preview the host shows elsewhere.
         exposes: {
           './client': './src/client/index.tsx',
           './preview': './src/preview/index.tsx',
@@ -90,7 +90,12 @@ export default defineConfig(({ command, mode }) => {
     ],
     resolve: {
       // The remote's own name, so the types Ki.CL downloads keep paths it can resolve.
-      alias: [{ find: /^color-swatches\//, replacement: `${path.resolve(root, 'src')}/` }],
+      alias: [
+        {
+          find: /^color-swatches\//,
+          replacement: `${path.resolve(root, 'src')}/`,
+        },
+      ],
     },
     server: {
       port: Number(env.PORT) || 3600,

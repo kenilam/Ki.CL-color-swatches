@@ -1,7 +1,6 @@
 # Color swatches image for Cloud Run: the subgraph at /api, the runs Cloud Tasks
-# calls at /internal/runs, the files and the built remote under
-# /experiments/color-swatches. The gateway, Cloud Tasks and Ki.CL's server are
-# the only callers.
+# calls at /internal/runs, the files at /files and the built remote at /client.
+# The gateway, Cloud Tasks and Ki.CL's server are the only callers.
 
 FROM node:24-slim
 

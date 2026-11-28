@@ -8,7 +8,7 @@ import { Field } from './field';
 import { Found } from './found';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 
 // Hooks
 import { useUpload } from './use-upload';
@@ -18,7 +18,7 @@ import { FORM } from 'color-swatches/client/maker/constants';
 
 const Upload: React.FunctionComponent = () => {
   const { form, submit } = useUpload();
-  const { busy } = useMaker();
+  const { busy } = useMakerContext();
 
   return (
     <Form {...form} id={FORM} onSubmit={submit}>

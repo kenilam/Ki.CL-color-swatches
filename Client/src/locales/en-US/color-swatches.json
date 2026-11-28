@@ -53,7 +53,6 @@
   "error_too_soon": "Wait a moment before making another color swatch.",
   "error_type": "Only a PNG, JPEG, WebP or GIF picture can be read.",
   "experiment": "Color swatches",
-  "experiments": "Experiments",
   "failure_rejected": "This one couldn’t be made. Try another picture or color.",
   "failure_unavailable": "The color swatch couldn’t be made. Try again later.",
   "hint_picture": "PNG, JPEG, WebP or GIF · Up to {{size}}",

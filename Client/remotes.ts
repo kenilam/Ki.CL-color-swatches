@@ -44,6 +44,7 @@ const getHeaders = (env: Env): Record<string, string> =>
 const getProxy = (env: Env): Record<string, ProxyOptions> => {
   const { api, design, i18n } = getTargets(env);
   const headers = getHeaders(env);
+  const files = env.KICL_FILES_URL ? new URL(env.KICL_FILES_URL) : null;
 
   const route = (target: string, extra?: ProxyOptions): ProxyOptions => ({
     changeOrigin: true,
@@ -59,7 +60,15 @@ const getProxy = (env: Env): Record<string, ProxyOptions> => {
     '/design': route(design),
     '/i18n': route(i18n),
     '/assets/': route(DEV_URL),
-    '^/experiments/[^/]+/files/': route(DEV_URL),
+    // On its own the page is the site's root, so its files are /files/; they come from wherever .env says the dev deployment serves them.
+    ...(files
+      ? {
+          '/files/': route(files.origin, {
+            rewrite: (requested) =>
+              requested.replace(/^\/files/, files.pathname),
+          }),
+        }
+      : {}),
   };
 };
 

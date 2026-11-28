@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useCard } from 'color-swatches/client/use-card';
 
 // Context
-import { useFilm } from 'color-swatches/film/context';
+import { useFilmContext } from 'color-swatches/film/context';
 
 // Helpers
 import { createEngine, type Engine } from './engine';
@@ -17,7 +17,7 @@ import { createEngine, type Engine } from './engine';
  */
 const useTone = () => {
   const card = useCard();
-  const film = useFilm();
+  const film = useFilmContext();
   const quiet =
     (film?.muted ?? true) || (film?.paused ?? false) || Boolean(card?.stage);
   const engine = useRef<Promise<Engine> | null>(null);

@@ -4,19 +4,19 @@ import React from 'react';
 import { Routes } from 'design/router';
 
 // Partials
-import { Provider } from './context';
+import { ColorSwatchesProvider } from './context';
 import { Card } from './card';
 import { Home } from './home';
 
 // Ki.CL loads it by this name, and mounts it wherever it likes.
 const ColorSwatches: React.FunctionComponent = () => {
   return (
-    <Provider>
+    <ColorSwatchesProvider>
       <Routes>
         {Home}
         {Card}
       </Routes>
-    </Provider>
+    </ColorSwatchesProvider>
   );
 };
 

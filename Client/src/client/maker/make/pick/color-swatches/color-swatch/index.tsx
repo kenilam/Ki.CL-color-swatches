@@ -20,16 +20,19 @@ import { Current } from './current';
 import './styles.scss';
 
 // Constants
-import { usePath } from 'color-swatches/client/context';
+import { useColorSwatchesContext } from 'color-swatches/client/context';
 import { PARAM } from 'color-swatches/client/constants';
 import { CLASS_NAME as MAKER } from 'color-swatches/client/maker/constants';
+
+// Files
+import { toFile } from 'color-swatches/files';
 
 const CLASS_NAME = `${MAKER}__color-swatch`;
 
 type Props = { id: string };
 
 const ColorSwatch: React.FunctionComponent<Props> = ({ id }) => {
-  const toPath = usePath();
+  const { toPath } = useColorSwatchesContext();
   const { [PARAM]: current } = useParams();
   const choose = useChoose();
   const { data } = useQuery(Kicl_ColorSwatchListDocument);
@@ -51,7 +54,7 @@ const ColorSwatch: React.FunctionComponent<Props> = ({ id }) => {
           <Image
             alt=''
             className={CLASS_NAME}
-            data={colorSwatch.still}
+            data={toFile(colorSwatch.still)}
             loading='lazy'
           />
         }

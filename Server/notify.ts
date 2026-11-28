@@ -30,7 +30,10 @@ const LOOKS: Record<string, { level: Level; running: boolean }> = {
 
 let topic: pubsub.Topic | undefined;
 
-export function text(key: NotificationText['key'], values: NotificationText['values'] = {}): NotificationText {
+export function text(
+  key: NotificationText['key'],
+  values: NotificationText['values'] = {}
+): NotificationText {
   return { key, values };
 }
 
@@ -47,7 +50,11 @@ async function send(notice: Record<string, unknown>): Promise<void> {
       await fetch(`${LOCAL_URL}/internal/notices`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: { data: Buffer.from(JSON.stringify(notice)).toString('base64') } }),
+        body: JSON.stringify({
+          message: {
+            data: Buffer.from(JSON.stringify(notice)).toString('base64'),
+          },
+        }),
       });
     }
   } catch (error) {
@@ -57,12 +64,15 @@ async function send(notice: Record<string, unknown>): Promise<void> {
 }
 
 function step({ id }: ColorSwatchResult, { title, message }: Words, at: Date) {
-  const context = typeof message.values.context === 'string' ? `_${message.values.context}` : '';
+  const context =
+    typeof message.values.context === 'string'
+      ? `_${message.values.context}`
+      : '';
 
   return {
     source: `${COLLECTION}/${id}`,
     at: at.toISOString(),
-    path: `/experiments/color-swatches/${id}`,
+    path: `/${id}`,
     ...(LOOKS[`${message.key}${context}`] ?? { level: 'info', running: false }),
     namespace: NAMESPACE,
     title,
@@ -70,11 +80,20 @@ function step({ id }: ColorSwatchResult, { title, message }: Words, at: Date) {
   };
 }
 
-export async function owner(ownerGUID: NonNullable<ColorSwatchResult['ownerGUID']>, colorSwatch: ColorSwatchResult, words: Words, at = new Date()) {
+export async function owner(
+  ownerGUID: NonNullable<ColorSwatchResult['ownerGUID']>,
+  colorSwatch: ColorSwatchResult,
+  words: Words,
+  at = new Date()
+) {
   await send({ owner: ownerGUID, ...step(colorSwatch, words, at) });
 }
 
 // Everyone waiting on it, whom only the notifications service knows.
-export async function watchers(colorSwatch: ColorSwatchResult, words: Words, at = new Date()) {
+export async function watchers(
+  colorSwatch: ColorSwatchResult,
+  words: Words,
+  at = new Date()
+) {
   await send(step(colorSwatch, words, at));
 }

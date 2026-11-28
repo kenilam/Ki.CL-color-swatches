@@ -3,10 +3,10 @@ import { useExact } from 'color-swatches/client/maker/use-exact';
 import { useSpent } from 'color-swatches/client/use-spent';
 
 // Context
-import { useMaker } from 'color-swatches/client/maker/context';
+import { useMakerContext } from 'color-swatches/client/maker/context';
 
 const useGenerate = () => {
-  const { busy, mode } = useMaker();
+  const { busy, mode } = useMakerContext();
   const exact = useExact();
   const spent = useSpent();
 

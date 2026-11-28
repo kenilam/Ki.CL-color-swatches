@@ -22,14 +22,13 @@
     "start": "yarn run development",
     "typecheck": "yarn workspace @ki-cl/color-swatches run typecheck && yarn workspace @ki-cl/color-swatches-server run typecheck",
     "types": "yarn workspace @ki-cl/color-swatches run types",
-    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/Scripts/color-swatches.ts",
-    "move": "tsx --tsconfig Server/tsconfig.json Server/Scripts/move.ts"
+    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/Scripts/color-swatches.ts"
   },
   "author": "Keni Lam",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kenilam/Ki.CL-experiment-color-swatches.git"
+    "url": "git+https://github.com/kenilam/Ki.CL-color-swatches.git"
   },
   "devDependencies": {
     "oxlint": "^1.76.0",

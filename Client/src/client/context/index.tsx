@@ -1,31 +1,36 @@
-import React, { createContext, useCallback, useContext } from 'react';
+import React, {
+  createContext,
+  useContext,
+  type PropsWithChildren,
+} from 'react';
 
-// Routes
-import { useLocation, useParams, type LinkProps } from 'design/router';
+// Hooks
+import { usePathContext } from './path-context';
 
-// API
-import type { ColorSwatchFieldsFragment } from 'color-swatches/generated/graphql';
+type ContextValue = ReturnType<typeof usePathContext>;
 
-// The path the host mounted the page at: what it matched, without the `*` it hands down.
-const BaseContext = createContext('');
+const Context = createContext<ContextValue | null>(null);
 
-const Provider: React.FunctionComponent<React.PropsWithChildren> = ({ children }) => {
-  const { pathname } = useLocation();
-  const { '*': rest = '' } = useParams();
-  const base = pathname.slice(0, pathname.length - rest.length).replace(/\/$/, '');
+const ColorSwatchesProvider: React.FunctionComponent<PropsWithChildren> = ({
+  children,
+}) => {
+  const path = usePathContext();
 
-  return <BaseContext.Provider value={base}>{children}</BaseContext.Provider>;
+  const value = { ...path };
+
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 };
 
-const useBase = () => useContext(BaseContext);
+const useColorSwatchesContext = () => {
+  const context = useContext(Context);
 
-const usePath = () => {
-  const base = useBase();
+  if (!context) {
+    throw new Error(
+      'useColorSwatchesContext needs the ColorSwatchesProvider around it.'
+    );
+  }
 
-  return useCallback(
-    ({ id }: Partial<Pick<ColorSwatchFieldsFragment, 'id'>> = {}): LinkProps['to'] => (id ? `${base}/${id}` : base),
-    [base],
-  );
+  return context;
 };
 
-export { Provider, useBase, usePath };
+export { ColorSwatchesProvider, useColorSwatchesContext };

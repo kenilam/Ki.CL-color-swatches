@@ -8,7 +8,10 @@ import { useTranslation } from 'design/hooks';
 import { useSpent } from 'color-swatches/client/use-spent';
 
 // Context
-import { useMaker, type Mode } from 'color-swatches/client/maker/context';
+import {
+  useMakerContext,
+  type Mode,
+} from 'color-swatches/client/maker/context';
 
 // Partials
 import { Pick } from './pick';
@@ -22,7 +25,7 @@ const MODES = {
 
 const Make: React.FunctionComponent = () => {
   const { t } = useTranslation('color-swatches');
-  const { busy, mode, setMode } = useMaker();
+  const { busy, mode, setMode } = useMakerContext();
   const spent = useSpent();
   const shown = spent ? 'pick' : mode;
 
