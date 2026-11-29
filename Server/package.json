@@ -1,5 +1,5 @@
 {
-  "name": "@ki-cl/color-swatches-server",
+  "name": "server",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -30,7 +30,9 @@
     "typescript": "7"
   },
   "scripts": {
-    "dev": "tsx watch index.ts",
+    "registry": "tsx --tsconfig tsconfig.json scripts/registry.ts",
+    "serve": "tsx --tsconfig tsconfig.json index.ts",
+    "script:color-swatches": "tsx --tsconfig tsconfig.json scripts/color-swatches.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   }
 }

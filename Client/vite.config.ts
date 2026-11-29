@@ -1,31 +1,44 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { getProxy, getTokenWarning } from './remotes';
+import { gateway } from './src/standalone/gateway';
+import { UNITS } from './src/standalone/units';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
 
+const route = (
+  address: string,
+  target: string,
+  to = ''
+): Record<string, ProxyOptions> => {
+  return {
+    [address]: {
+      changeOrigin: true,
+      target,
+      ws: true,
+      rewrite: (requested) => {
+        return `${to}${requested.slice(address.length)}`;
+      },
+    },
+  };
+};
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
-
-  const warning = command === 'serve' ? getTokenWarning(env) : null;
-
-  if (warning) {
-    console.warn(`\n⚠ ${warning}\n`);
-  }
+  const service =
+    env[UNITS['color-swatches'].env] ||
+    `http://localhost:${env.COLOR_SWATCHES_SERVER_PORT || 3601}`;
 
   return {
     // Relative, so the remote works wherever the host places it.
     base: './',
     envDir,
-    // Only the Turnstile site key reaches the browser; the rest stays server-side.
-    envPrefix: ['TURNSTILE_SITE_KEY'],
     css: {
       preprocessorOptions: {
         scss: {
@@ -42,6 +55,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
+      gateway(),
       react(),
       federation({
         name: 'color-swatches',
@@ -49,23 +63,31 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
+        runtimePlugins:
+          command === 'serve'
+            ? [path.resolve(root, 'src/standalone/remotes.ts')]
+            : [],
         // The page, with routes relative to wherever the host places it, and the preview the host shows elsewhere.
         exposes: {
           './client': './src/client/index.tsx',
           './preview': './src/preview/index.tsx',
         },
-        // Where the standalone page mounts them; inside Ki.CL, Ki.CL points them at its own addresses.
+        // Where a consumer places them; Ki.CL and the standalone page point them at their own addresses.
         remotes: {
+          api: {
+            type: 'module',
+            name: 'api',
+            entry: '/api/client/remoteEntry.js',
+          },
           design: {
             type: 'module',
             name: 'design',
-            entry: '/design/remoteEntry.js',
+            entry: '/design/client/remoteEntry.js',
           },
-          // Only the standalone page loads it; inside Ki.CL the host has set up i18next already.
           i18n: {
             type: 'module',
             name: 'i18n',
-            entry: '/i18n/remoteEntry.js',
+            entry: '/i18n/client/remoteEntry.js',
           },
         },
         // The singletons Ki.CL shares that this module uses, at Ki.CL's versions.
@@ -80,7 +102,7 @@ export default defineConfig(({ command, mode }) => {
           'react-i18next': { singleton: true, requiredVersion: '^17.0.0' },
         },
         dts: {
-          // `scripts/types.ts` downloads them, with the client token.
+          // `scripts/types.ts` downloads them.
           consumeTypes: false,
           generateTypes: { compileInChildProcess: true },
         },
@@ -100,8 +122,26 @@ export default defineConfig(({ command, mode }) => {
     },
     server: {
       port: Number(env.PORT) || 3600,
-      proxy: getProxy(env),
       strictPort: true,
+      proxy: {
+        ...route(
+          '/api/client',
+          env[UNITS.api.env] || UNITS.api.local,
+          '/client'
+        ),
+        ...route(UNITS['color-swatches'].address, service),
+        ...route('/files', service, '/files'),
+        ...route(
+          UNITS.design.address,
+          env[UNITS.design.env] || UNITS.design.local
+        ),
+        ...route(UNITS.i18n.address, env[UNITS.i18n.env] || UNITS.i18n.local),
+        ...route(
+          '/assets',
+          env.KICL_CORE_URL || 'http://localhost:3110',
+          '/assets'
+        ),
+      },
     },
     build: {
       modulePreload: false,
