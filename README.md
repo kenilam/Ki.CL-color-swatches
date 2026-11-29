@@ -2,16 +2,16 @@
 
 The Color swatches experiment on [ki-cl.com](https://ki-cl.com): pick a color, or upload a picture, and get a named swatch with a photograph in that color, a looping film of it with its own sound, and a tone to play under it.
 
-It is a GraphQL service behind Ki.CL's gateway and a federated remote that Ki.CL places on the site. It never knows where: the service answers at its own root, and the client reaches its files relative to its own code. When an account is deleted, an event from Ki.CL-identity removes that account's uploads and their files.
+It is a GraphQL service behind Ki.CL's api and a federated remote that Ki.CL places on the site. It never knows where: the service answers at its own root, and the client reaches its files relative to its own code. When an account is deleted, an event from Ki.CL-identity removes that account's uploads and their files.
 
 ## Running it
 
 ```bash
-make start         # first run: copies .env.template, installs, and runs the standalone page on port 3600
-make run.server    # the service on port 3601
+make start         # first run: copies .env.template to .env and stops; fill in every value, then run it again
+make run.server    # the service on COLOR_SWATCHES_SERVER_PORT
 ```
 
-The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`. The standalone page needs a Ki.CL gateway that knows this service: `make registry.local` writes its record to the local registry, `~/.kicl/registry`, which a local gateway reads.
+`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`. The standalone page needs a Ki.CL api that knows this service: `make registry.local` writes its record to the local registry folder at `REGISTRY`, which a local api reads.
 
 ## Release
 

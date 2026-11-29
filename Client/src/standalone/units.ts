@@ -1,23 +1,19 @@
 const UNITS = {
   api: {
     address: '/api',
-    env: 'KICL_API_URL',
-    local: 'http://localhost:3100',
+    env: 'KICL_API_CLIENT_URL',
   },
   'color-swatches': {
     address: '/color-swatches',
     env: 'KICL_COLOR_SWATCHES_URL',
-    local: 'http://localhost:3601',
   },
   design: {
     address: '/design',
     env: 'KICL_DESIGN_URL',
-    local: 'http://localhost:3200',
   },
   i18n: {
     address: '/i18n',
     env: 'KICL_I18N_URL',
-    local: 'http://localhost:3501',
   },
 } as const;
 

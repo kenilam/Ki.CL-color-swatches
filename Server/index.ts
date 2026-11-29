@@ -1,4 +1,4 @@
-import './environment.js';
+import * as environment from './environment.js';
 
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -22,8 +22,6 @@ import { ownerOf } from './visitor.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const PORT =
-  Number(process.env.COLOR_SWATCHES_SERVER_PORT || process.env.PORT) || 3601;
 const DIST = path.join(root, 'Client/dist');
 
 const app = express();
@@ -95,8 +93,8 @@ async function start() {
     })
   );
 
-  httpServer.listen(PORT, () => {
-    console.log(`Color swatches on ${PORT}`);
+  httpServer.listen(environment.PORT, () => {
+    console.log(`Color swatches on ${environment.PORT}`);
   });
 }
 
