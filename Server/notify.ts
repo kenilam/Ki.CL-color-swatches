@@ -1,6 +1,6 @@
 import * as pubsub from '@google-cloud/pubsub';
 
-import type { ColorSwatchResult } from 'server/color-swatch/result.js';
+import type { ColorSwatchResult } from '@/color-swatch/result.js';
 
 type Level = 'confirm' | 'error' | 'info';
 

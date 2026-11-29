@@ -4,8 +4,8 @@ import {
   ColorSwatchFailure,
   ColorSwatches,
   type IColorSwatch,
-} from 'server/models.js';
-import { ColorSwatchStage, ColorSwatchStatus } from 'server/types.js';
+} from '@/models.js';
+import { ColorSwatchStage, ColorSwatchStatus } from '@/types.js';
 import { describePick, describeUpload, type Description } from './describe.js';
 import { drawStill } from './draw.js';
 import { makeFilm } from './film.js';

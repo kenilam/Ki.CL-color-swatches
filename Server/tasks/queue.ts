@@ -1,6 +1,6 @@
 import { CloudTasksClient } from '@google-cloud/tasks';
 
-import * as language from 'server/language.js';
+import * as language from '@/language.js';
 
 export type Run = 'color-swatch';
 
@@ -16,7 +16,9 @@ function queueConfig() {
   const url = process.env.RUNS_URL;
   const serviceAccountEmail = process.env.RUNS_SERVICE_ACCOUNT;
 
-  return queue && url && serviceAccountEmail ? { queue, url, serviceAccountEmail } : null;
+  return queue && url && serviceAccountEmail
+    ? { queue, url, serviceAccountEmail }
+    : null;
 }
 
 export function queued(): boolean {
@@ -33,7 +35,7 @@ export function queued(): boolean {
 export async function later(
   run: Run,
   payload: RunPayload,
-  here: () => Promise<void>,
+  here: () => Promise<void>
 ): Promise<void> {
   const config = queueConfig();
 
@@ -57,7 +59,10 @@ export async function later(
         url: `${config.url}/internal/runs/${run}`,
         headers: { 'Content-Type': 'application/json' },
         body: Buffer.from(JSON.stringify(body)).toString('base64'),
-        oidcToken: { serviceAccountEmail: config.serviceAccountEmail, audience: config.url },
+        oidcToken: {
+          serviceAccountEmail: config.serviceAccountEmail,
+          audience: config.url,
+        },
       },
     },
   });

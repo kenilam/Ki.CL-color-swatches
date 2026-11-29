@@ -1,14 +1,14 @@
 import * as v from 'valibot';
 
-import { runProviderFailover, UnusableReplyError } from 'server/ai/failover.js';
-import { buildTextChatProviders } from 'server/ai/text/index.js';
-import { buildVisionProviders } from 'server/ai/vision/index.js';
-import { parseModelJson } from 'server/helpers/parse-model-json.js';
+import { runProviderFailover, UnusableReplyError } from '@/ai/failover.js';
+import { buildTextChatProviders } from '@/ai/text/index.js';
+import { buildVisionProviders } from '@/ai/vision/index.js';
+import { parseModelJson } from '@/helpers/parse-model-json.js';
 import {
   ColorSwatchMode,
   ColorSwatchTimbre,
   type ColorSwatchTone,
-} from 'server/types.js';
+} from '@/types.js';
 import { DESCRIBE_PICK, DESCRIBE_UPLOAD } from './prompt.js';
 
 const MAX_TOKENS = 2_048;

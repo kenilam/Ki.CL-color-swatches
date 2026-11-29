@@ -1,6 +1,6 @@
-import type { Deleted } from 'server/accounts.js';
-import { ColorSwatches } from 'server/models.js';
-import * as storage from 'server/storage/index.js';
+import type { Deleted } from '@/accounts.js';
+import { ColorSwatches } from '@/models.js';
+import * as storage from '@/storage/index.js';
 
 /**
  * Only uploads have an owner: a picked color is shared by everyone who picks

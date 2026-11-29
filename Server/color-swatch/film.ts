@@ -1,6 +1,6 @@
-import { runProviderFailover } from 'server/ai/failover.js';
-import { buildLoopProviders } from 'server/ai/video/index.js';
-import { imageContentType } from 'server/helpers/image-format.js';
+import { runProviderFailover } from '@/ai/failover.js';
+import { buildLoopProviders } from '@/ai/video/index.js';
+import { imageContentType } from '@/helpers/image-format.js';
 import type { Description } from './describe.js';
 import { encodeFilm } from './encode.js';
 import { persistOriginal, persistVideo } from './persist.js';
@@ -17,7 +17,7 @@ function videoSeconds(): number {
 export async function makeFilm(
   id: string,
   still: Buffer,
-  description: Pick<Description, 'motion' | 'scene' | 'sound'>,
+  description: Pick<Description, 'motion' | 'scene' | 'sound'>
 ): Promise<{ audio: boolean; original: string; video: string }> {
   const made = await runProviderFailover(
     buildLoopProviders({
@@ -27,17 +27,22 @@ export async function makeFilm(
       seconds: videoSeconds(),
       resolution: process.env.COLOR_SWATCH_VIDEO_RESOLUTION?.trim() || '1080p',
     }),
-    'video',
+    'video'
   );
 
   // The film is already paid for, so a failed re-encode keeps Gemini's file, played without its
   // sound, rather than failing the color swatch.
   const film = await encodeFilm(made.buffer).catch((error: Error) => {
-    console.error(`${LOG} ${id} kept the film as Gemini made it: ${error.message}`);
+    console.error(
+      `${LOG} ${id} kept the film as Gemini made it: ${error.message}`
+    );
     return { buffer: made.buffer, audio: false };
   });
 
-  const [original, video] = await Promise.all([persistOriginal({ id, buffer: made.buffer }), persistVideo({ id, buffer: film.buffer })]);
+  const [original, video] = await Promise.all([
+    persistOriginal({ id, buffer: made.buffer }),
+    persistVideo({ id, buffer: film.buffer }),
+  ]);
 
   return { audio: film.audio, original, video };
 }

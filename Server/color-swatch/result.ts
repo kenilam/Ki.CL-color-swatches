@@ -1,4 +1,4 @@
-import type { IColorSwatch } from 'server/models.js';
+import type { IColorSwatch } from '@/models.js';
 
 type LeanColorSwatch = Pick<
   IColorSwatch,
@@ -34,7 +34,10 @@ export function toResult(colorSwatch: LeanColorSwatch) {
     stage: colorSwatch.stage,
     hex: colorSwatch.hex,
     name: colorSwatch.name,
-    names: colorSwatch.names instanceof Map ? Object.fromEntries(colorSwatch.names) : (colorSwatch.names ?? {}),
+    names:
+      colorSwatch.names instanceof Map
+        ? Object.fromEntries(colorSwatch.names)
+        : (colorSwatch.names ?? {}),
     tone: colorSwatch.tone,
     still: colorSwatch.still,
     video: colorSwatch.video,
