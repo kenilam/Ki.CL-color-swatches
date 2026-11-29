@@ -11,7 +11,6 @@ import { UNITS } from './src/standalone/units';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
-const DEV_URL = 'https://dev.ki-cl.com';
 
 const route = (
   address: string,
@@ -32,7 +31,6 @@ const route = (
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
-  const files = env.KICL_FILES_URL ? new URL(env.KICL_FILES_URL) : null;
   const service =
     env[UNITS['color-swatches'].env] ||
     `http://localhost:${env.COLOR_SWATCHES_SERVER_PORT || 3601}`;
@@ -132,15 +130,17 @@ export default defineConfig(({ command, mode }) => {
           '/client'
         ),
         ...route(UNITS['color-swatches'].address, service),
-        ...(files
-          ? route('/files', files.origin, files.pathname)
-          : route('/files', service, '/files')),
+        ...route('/files', service, '/files'),
         ...route(
           UNITS.design.address,
           env[UNITS.design.env] || UNITS.design.local
         ),
         ...route(UNITS.i18n.address, env[UNITS.i18n.env] || UNITS.i18n.local),
-        ...route('/assets', DEV_URL, '/assets'),
+        ...route(
+          '/assets',
+          env.KICL_CORE_URL || 'http://localhost:3110',
+          '/assets'
+        ),
       },
     },
     build: {
