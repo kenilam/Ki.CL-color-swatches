@@ -48,4 +48,8 @@ export async function read(name: Name): Promise<Buffer> {
   return buffer;
 }
 
+export async function remove(name: Name): Promise<void> {
+  await files().file(`${PREFIX}${name}`).delete({ ignoreNotFound: true });
+}
+
 export { serve } from './serve.js';

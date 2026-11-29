@@ -2,7 +2,7 @@
 
 The Color swatches experiment on [ki-cl.com](https://ki-cl.com): pick a color, or upload a picture, and get a named swatch with a photograph in that color, a looping film of it with its own sound, and a tone to play under it.
 
-It is a GraphQL service behind Ki.CL's gateway and a federated remote that Ki.CL places on the site. It never knows where: the service answers at its own root, and the client reaches its files relative to its own code.
+It is a GraphQL service behind Ki.CL's gateway and a federated remote that Ki.CL places on the site. It never knows where: the service answers at its own root, and the client reaches its files relative to its own code. When an account is deleted, an event from Ki.CL-identity removes that account's uploads and their files.
 
 ## Running it
 
