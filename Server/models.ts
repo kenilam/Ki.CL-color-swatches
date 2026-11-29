@@ -5,7 +5,7 @@ import {
   ColorSwatchStatus,
   type ColorSwatchStage,
   type ColorSwatchTone,
-} from 'server/types.js';
+} from '@/types.js';
 
 const FOR_GOOD_MS = 99 * 365 * 24 * 60 * 60 * 1000;
 

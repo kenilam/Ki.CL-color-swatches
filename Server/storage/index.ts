@@ -5,7 +5,7 @@ import {
   type SaveOptions,
 } from '@google-cloud/storage';
 
-import type { IColorSwatch } from 'server/models.js';
+import type { IColorSwatch } from '@/models.js';
 
 // Each file is named after its bytes, so it can be cached for good.
 export const PREFIX = 'color-swatches/';

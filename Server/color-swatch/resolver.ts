@@ -1,11 +1,11 @@
 import { withFilter } from 'graphql-subscriptions';
 import { mongo, Types } from 'mongoose';
 
-import type { Context } from 'server/schema.js';
-import { ColorSwatches } from 'server/models.js';
-import * as errors from 'server/errors.js';
-import { startingWith } from 'server/helpers/starting-with.js';
-import { ColorSwatchSource, ColorSwatchStatus } from 'server/types.js';
+import type { Context } from '@/schema.js';
+import { ColorSwatches } from '@/models.js';
+import * as errors from '@/errors.js';
+import { startingWith } from '@/helpers/starting-with.js';
+import { ColorSwatchSource, ColorSwatchStatus } from '@/types.js';
 import { nameFor } from './name.js';
 import * as notify from './notify.js';
 import { COLOR_SWATCH_UPDATED, colorSwatchPubSub } from './pubsub.js';

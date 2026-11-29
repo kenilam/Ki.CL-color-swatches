@@ -1,6 +1,6 @@
 import express, { type Request, type Response, type Router } from 'express';
 
-import * as language from 'server/language.js';
+import * as language from '@/language.js';
 
 import type { Run, RunPayload } from './queue.js';
 

@@ -19,16 +19,16 @@
  * current settings, from Gemini's original, keeping the picture. Nothing is
  * paid for. A film made before originals were kept has to be made again.
  */
-import 'server/environment.js';
+import '@/environment.js';
 
 import mongoose from 'mongoose';
 
-import { encodeSound } from 'server/color-swatch/encode.js';
-import { makeFilm } from 'server/color-swatch/film.js';
-import { persistVideo, readStored } from 'server/color-swatch/persist.js';
-import * as database from 'server/database.js';
-import { ColorSwatches } from 'server/models.js';
-import { ColorSwatchSource, ColorSwatchStatus } from 'server/types.js';
+import { encodeSound } from '@/color-swatch/encode.js';
+import { makeFilm } from '@/color-swatch/film.js';
+import { persistVideo, readStored } from '@/color-swatch/persist.js';
+import * as database from '@/database.js';
+import { ColorSwatches } from '@/models.js';
+import { ColorSwatchSource, ColorSwatchStatus } from '@/types.js';
 
 const USAGE =
   'Usage: swatch.ts examples <hex> [<hex> ...], up to five; swatch.ts refilm [<id> ...]; or swatch.ts resound <id> [<id> ...]';

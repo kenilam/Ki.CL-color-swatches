@@ -1,9 +1,9 @@
 import * as v from 'valibot';
 
-import { runProviderFailover, UnusableReplyError } from 'server/ai/failover.js';
-import { buildTextChatProviders } from 'server/ai/text/index.js';
-import * as language from 'server/language.js';
-import { parseModelJson } from 'server/helpers/parse-model-json.js';
+import { runProviderFailover, UnusableReplyError } from '@/ai/failover.js';
+import { buildTextChatProviders } from '@/ai/text/index.js';
+import * as language from '@/language.js';
+import { parseModelJson } from '@/helpers/parse-model-json.js';
 import type { ColorSwatchResult } from './result.js';
 
 const ENGLISH = new Intl.Locale(language.SOURCE).language;

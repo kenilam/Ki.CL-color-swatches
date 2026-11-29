@@ -1,13 +1,13 @@
 import { mongo, type Types } from 'mongoose';
 
-import * as tasks from 'server/tasks/index.js';
-import { ColorSwatches } from 'server/models.js';
-import * as errors from 'server/errors.js';
+import * as tasks from '@/tasks/index.js';
+import { ColorSwatches } from '@/models.js';
+import * as errors from '@/errors.js';
 import {
   ColorSwatchSource,
   ColorSwatchStage,
   ColorSwatchStatus,
-} from 'server/types.js';
+} from '@/types.js';
 import * as notify from './notify.js';
 import { assertWithinQuota } from './quota.js';
 import { recoverStalled } from './recover.js';
