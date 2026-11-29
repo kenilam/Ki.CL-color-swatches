@@ -1,5 +1,6 @@
 # The dev server's port, from .env; whatever already holds it is stopped first.
 DEV_PORT := $(or $(shell grep -E '^PORT=' .env 2>/dev/null | cut -d= -f2),3600)
+SERVER_PORT := $(or $(shell grep -E '^COLOR_SWATCHES_SERVER_PORT=' .env 2>/dev/null | cut -d= -f2),3601)
 
 build:
 	@echo ⌛ building...
@@ -18,8 +19,9 @@ lint:
 
 run:
 	@scripts/free-port.sh $(DEV_PORT)
+	@scripts/free-port.sh $(SERVER_PORT)
 	@echo ⌛ running development...
-	yarn run development
+	yarn run types; yarn run server & yarn run client & yarn run standalone
 
 run.production:
 	@scripts/free-port.sh $(DEV_PORT)

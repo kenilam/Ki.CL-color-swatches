@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "target": "ESNext",
+    "types": ["node", "vite/client"],
+    "rootDir": "..",
+    "paths": {
+      "api": ["../Client/@mf-types/api"],
+      "api/*": ["../Client/@mf-types/api/*"],
+      "color-swatches/*": ["../Client/src/*"],
+      "design": ["../Client/@mf-types/design"],
+      "design/*": [
+        "../Client/@mf-types/design/*",
+        "../Client/@mf-types/design/compiled-types/src/*"
+      ],
+      "i18n": ["../Client/@mf-types/i18n"],
+      "i18n/*": [
+        "../Client/@mf-types/i18n/*",
+        "../Client/@mf-types/i18n/compiled-types/Client/src/*"
+      ]
+    }
+  },
+  "include": ["src/**/*", "*.ts", "../Client/types/**/*"],
+  "exclude": ["node_modules/**/*"]
+}

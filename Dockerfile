@@ -18,6 +18,7 @@ RUN corepack enable
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY Client/package.json ./Client/
 COPY Server/package.json ./Server/
+COPY Standalone/package.json ./Standalone/
 
 # Dev dependencies are needed: the build uses Vite and the server runs on tsx.
 RUN yarn install --immutable

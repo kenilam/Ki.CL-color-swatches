@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "build": "yarn codegen && vite build",
-    "dev": "vite",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "types": "tsx scripts/types.ts",
     "codegen": "graphql-codegen --config codegen.ts"
@@ -15,7 +14,6 @@
     "chromonym": "3.18.1",
     "classnames": "2.5.1",
     "graphql": "17",
-    "graphql-ws": "^6.2.0",
     "i18next": "26.4.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

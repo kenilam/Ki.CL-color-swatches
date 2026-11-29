@@ -5,7 +5,11 @@
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
-    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
@@ -17,22 +21,42 @@
     "strict": true,
     "noImplicitAny": false,
     "target": "ESNext",
-    "types": ["node", "vite/client"],
+    "types": [
+      "node",
+      "vite/client"
+    ],
     "paths": {
-      "color-swatches/*": ["./src/*"],
-      "design": ["./@mf-types/design"],
-      "design/*": ["./@mf-types/design/*", "./@mf-types/design/compiled-types/src/*"],
-      "i18n": ["./@mf-types/i18n"],
-      "i18n/*": ["./@mf-types/i18n/*", "./@mf-types/i18n/compiled-types/Client/src/*"],
-      "REMOTE_ALIAS_IDENTIFIER/*": ["./src/*"]
+      "color-swatches/*": [
+        "./src/*"
+      ],
+      "design": [
+        "./@mf-types/design"
+      ],
+      "design/*": [
+        "./@mf-types/design/*",
+        "./@mf-types/design/compiled-types/src/*"
+      ],
+      "i18n": [
+        "./@mf-types/i18n"
+      ],
+      "i18n/*": [
+        "./@mf-types/i18n/*",
+        "./@mf-types/i18n/compiled-types/Client/src/*"
+      ],
+      "REMOTE_ALIAS_IDENTIFIER/*": [
+        "./src/*"
+      ]
     }
   },
   "include": [
     "src/**/*",
     "scripts/**/*",
     "types/**/*",
-    "remotes.ts",
     "vite.config.ts"
   ],
-  "exclude": ["dist/**/*", "node_modules/**/*", "@mf-types/**/*"]
+  "exclude": [
+    "dist/**/*",
+    "node_modules/**/*",
+    "@mf-types/**/*"
+  ]
 }

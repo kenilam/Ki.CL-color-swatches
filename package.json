@@ -10,19 +10,20 @@
   },
   "workspaces": [
     "Client",
-    "Server"
+    "Server",
+    "Standalone"
   ],
   "scripts": {
     "build": "yarn workspace @ki-cl/color-swatches run build",
-    "development": "yarn workspace @ki-cl/color-swatches run types; yarn workspace @ki-cl/color-swatches run dev",
+    "client": "yarn workspace @ki-cl/color-swatches run build --watch",
+    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/scripts/color-swatches.ts",
     "lint": "oxlint",
     "production": "yarn build && NODE_ENV=production tsx --tsconfig Server/tsconfig.json Server/index.ts",
     "registry": "tsx --tsconfig Server/tsconfig.json Server/scripts/registry.ts",
     "server": "yarn workspace @ki-cl/color-swatches-server run dev",
-    "start": "yarn run development",
-    "typecheck": "yarn workspace @ki-cl/color-swatches run typecheck && yarn workspace @ki-cl/color-swatches-server run typecheck",
-    "types": "yarn workspace @ki-cl/color-swatches run types",
-    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/scripts/color-swatches.ts"
+    "standalone": "yarn workspace @ki-cl/color-swatches-standalone run dev",
+    "typecheck": "yarn workspace @ki-cl/color-swatches run typecheck && yarn workspace @ki-cl/color-swatches-server run typecheck && yarn workspace @ki-cl/color-swatches-standalone run typecheck",
+    "types": "yarn workspace @ki-cl/color-swatches run types"
   },
   "author": "Keni Lam",
   "license": "MIT",
