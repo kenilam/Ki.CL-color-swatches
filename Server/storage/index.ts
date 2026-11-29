@@ -5,6 +5,7 @@ import {
   type SaveOptions,
 } from '@google-cloud/storage';
 
+import * as environment from '@/environment.js';
 import type { IColorSwatch } from '@/models.js';
 
 // Each file is named after its bytes, so it can be cached for good.
@@ -16,7 +17,7 @@ let bucket: Bucket | undefined;
 
 export const files = () => {
   return (bucket ??= new Storage().bucket(
-    process.env.GOOGLE_STORAGE_BUCKET_ID ?? ''
+    environment.GOOGLE_STORAGE_BUCKET_ID
   ));
 };
 

@@ -7,11 +7,11 @@ It is a GraphQL service behind Ki.CL's api and a federated remote that Ki.CL pla
 ## Running it
 
 ```bash
-make start         # first run: copies .env.template, installs, and runs the standalone page on port 3600
-make run.server    # the service on port 3601
+make start         # first run: copies .env.template to .env and stops; fill in every value, then run it again
+make run.server    # the service on COLOR_SWATCHES_SERVER_PORT
 ```
 
-The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`. The standalone page needs a Ki.CL api that knows this service: `make registry.local` writes its record to the local registry, `~/.kicl/registry`, which a local api reads.
+`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`. The standalone page needs a Ki.CL api that knows this service: `make registry.local` writes its record to the local registry folder at `REGISTRY`, which a local api reads.
 
 ## Release
 
