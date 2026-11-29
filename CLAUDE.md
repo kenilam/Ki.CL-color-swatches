@@ -8,7 +8,7 @@ Ki.CL-color-swatches is the Color swatches experiment, moved out of core: a Grap
 make start            # first run: copies .env.template, installs, runs the standalone page
 make run              # the standalone page on PORT (3600)
 make run.server       # the service on COLOR_SWATCHES_SERVER_PORT (3601)
-make registry.local DIR=../Ki.CL-api/.registry-local   # this service's record for a local gateway
+make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local gateway
 make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint
