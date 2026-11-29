@@ -6,13 +6,13 @@ Ki.CL-color-swatches is the Color swatches experiment, moved out of core: a Grap
 
 ```bash
 make start            # first run: copies .env.template, installs, runs the standalone page
-make run              # the standalone page on PORT (3600), with this service and the remote's watch build
+make run              # the standalone page on PORT (3600), with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
 make run.server       # the service on COLOR_SWATCHES_SERVER_PORT (3601)
 make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local gateway
 make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint
-yarn workspace @ki-cl/color-swatches codegen   # the client's typed documents, from the service's schema
+yarn workspace client run codegen   # the client's typed documents, from the service's schema
 ```
 
 ## Server
@@ -31,11 +31,10 @@ yarn workspace @ki-cl/color-swatches codegen   # the client's typed documents, f
 - `Client/src/client`, exposed as `./client`: `ColorSwatches`, with routes relative to wherever the host places it. `client/context` works out that place from the route, and every link between its pages builds on it. The back link is what the nearest parent route's `handle.back` returns, the way React Router builds breadcrumbs.
 - `Client/src/preview`, exposed as `./preview`: `Preview`, the preset's film, for wherever the host shows one. Ki.CL loads both by these names.
 - Its documents are in `Client/src/operations.graphql`, typed by codegen from the service's own schema, so a change here never needs a Ki.CL-api release. Queries run through the consumer's Apollo client.
-- The remote has no page of its own: `Client/index.html` is only the build's entry.
 - Words: `Client/src/locales/en-US/color-swatches.json`, sent to Ki.CL-i18n by the `Words` step before each deploy, and by `make words` to the local service. The name and the one-line description are `experiment` and `description` there. Ki.CL reads both from this namespace for its cards and link previews, so those two keys are part of this unit's public contract, like its exposed modules.
 
 ## Standalone
 
-`Standalone/` is the page this repo runs on its own, a Vite consumer at the root that places units the way Ki.CL does (`Standalone/units.ts`). `/api/client`, `/design` and `/i18n` go to the units at `KICL_API_URL`, `KICL_DESIGN_URL` and `KICL_I18N_URL`, and `/color-swatches` goes to this repo's own service, so the remote loads from `/color-swatches/client` and its graph answers at `/color-swatches/api`. `Standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
+`Client/src/standalone` is the page this repo runs on its own, at the root of `Client/index.html`, so `yarn development` and the build both land on it. The same Vite config places the other units the way Ki.CL does (`Client/src/standalone/units.ts`). `/api/client`, `/design` and `/i18n` go to the units at `KICL_API_URL`, `KICL_DESIGN_URL` and `KICL_I18N_URL`, and `/color-swatches` goes to this repo's own service, so the remote loads from `/color-swatches/client` and its graph answers at `/color-swatches/api`. In development `Client/src/standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
 
-`/api` is a slim gateway inside the dev server (`Standalone/gateway.ts`). It composes this service, identity and i18n from `~/.kicl/registry`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site gateway's checks, since nothing outside this machine reaches it. The page uses the API's client (`api/client`) for its queries, as Ki.CL does. `KICL_FILES_URL` sends `/color-swatches/files` elsewhere when this service can't read the bucket.
+The page imports the remote's own source, so it updates as it's edited. `/api` is a slim gateway inside the dev server (`Client/src/standalone/gateway.ts`). It composes this service, identity and i18n from `~/.kicl/registry`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site gateway's checks, since nothing outside this machine reaches it. The page uses the API's client (`api/client`) for its queries, as Ki.CL does. The page's code runs from `/src`, so its files resolve to `/files`, which goes to this service too, or to `KICL_FILES_URL` when this service can't read the bucket.

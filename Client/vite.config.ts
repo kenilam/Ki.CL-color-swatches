@@ -1,17 +1,46 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-const root = path.dirname(fileURLToPath(import.meta.url));
+import { gateway } from './src/standalone/gateway';
+import { UNITS } from './src/standalone/units';
 
-export default defineConfig(() => {
+const root = path.dirname(fileURLToPath(import.meta.url));
+const envDir = path.resolve(root, '..');
+const DEV_URL = 'https://dev.ki-cl.com';
+
+const route = (
+  address: string,
+  target: string,
+  to = ''
+): Record<string, ProxyOptions> => {
+  return {
+    [address]: {
+      changeOrigin: true,
+      target,
+      ws: true,
+      rewrite: (requested) => {
+        return `${to}${requested.slice(address.length)}`;
+      },
+    },
+  };
+};
+
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, envDir, '');
+  const files = env.KICL_FILES_URL ? new URL(env.KICL_FILES_URL) : null;
+  const service =
+    env[UNITS['color-swatches'].env] ||
+    `http://localhost:${env.COLOR_SWATCHES_SERVER_PORT || 3601}`;
+
   return {
     // Relative, so the remote works wherever the host places it.
     base: './',
+    envDir,
     css: {
       preprocessorOptions: {
         scss: {
@@ -28,6 +57,7 @@ export default defineConfig(() => {
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
+      gateway(),
       react(),
       federation({
         name: 'color-swatches',
@@ -35,6 +65,10 @@ export default defineConfig(() => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
+        runtimePlugins:
+          command === 'serve'
+            ? [path.resolve(root, 'src/standalone/remotes.ts')]
+            : [],
         // The page, with routes relative to wherever the host places it, and the preview the host shows elsewhere.
         exposes: {
           './client': './src/client/index.tsx',
@@ -42,6 +76,11 @@ export default defineConfig(() => {
         },
         // Where a consumer places them; Ki.CL and the standalone page point them at their own addresses.
         remotes: {
+          api: {
+            type: 'module',
+            name: 'api',
+            entry: '/api/client/remoteEntry.js',
+          },
           design: {
             type: 'module',
             name: 'design',
@@ -82,6 +121,27 @@ export default defineConfig(() => {
           replacement: `${path.resolve(root, 'src')}/`,
         },
       ],
+    },
+    server: {
+      port: Number(env.PORT) || 3600,
+      strictPort: true,
+      proxy: {
+        ...route(
+          '/api/client',
+          env[UNITS.api.env] || UNITS.api.local,
+          '/client'
+        ),
+        ...route(UNITS['color-swatches'].address, service),
+        ...(files
+          ? route('/files', files.origin, files.pathname)
+          : route('/files', service, '/files')),
+        ...route(
+          UNITS.design.address,
+          env[UNITS.design.env] || UNITS.design.local
+        ),
+        ...route(UNITS.i18n.address, env[UNITS.i18n.env] || UNITS.i18n.local),
+        ...route('/assets', DEV_URL, '/assets'),
+      },
     },
     build: {
       modulePreload: false,

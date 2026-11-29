@@ -1,5 +1,5 @@
 {
-  "name": "ki-cl-experiment-color-swatches",
+  "name": "ki-cl-color-swatches",
   "version": "0.1.0",
   "description": "Ki.CL color swatches: the experiment that turns a color or a photo into a named swatch with a still, a looping film and a tone",
   "type": "module",
@@ -10,20 +10,18 @@
   },
   "workspaces": [
     "Client",
-    "Server",
-    "Standalone"
+    "Server"
   ],
   "scripts": {
-    "build": "yarn workspace @ki-cl/color-swatches run build",
-    "client": "yarn workspace @ki-cl/color-swatches run build --watch",
-    "color-swatches": "tsx --tsconfig Server/tsconfig.json Server/scripts/color-swatches.ts",
+    "build": "yarn workspace client run build",
+    "build:watch": "yarn workspace client run build --watch",
+    "development": "yarn workspace client run dev",
+    "script": "yarn workspace server run script:color-swatches",
     "lint": "oxlint",
-    "production": "yarn build && NODE_ENV=production tsx --tsconfig Server/tsconfig.json Server/index.ts",
-    "registry": "tsx --tsconfig Server/tsconfig.json Server/scripts/registry.ts",
-    "server": "yarn workspace @ki-cl/color-swatches-server run dev",
-    "standalone": "yarn workspace @ki-cl/color-swatches-standalone run dev",
-    "typecheck": "yarn workspace @ki-cl/color-swatches run typecheck && yarn workspace @ki-cl/color-swatches-server run typecheck && yarn workspace @ki-cl/color-swatches-standalone run typecheck",
-    "types": "yarn workspace @ki-cl/color-swatches run types"
+    "serve": "yarn workspace server run serve",
+    "registry": "yarn workspace server run registry",
+    "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck",
+    "types": "yarn workspace client run types"
   },
   "author": "Keni Lam",
   "license": "MIT",

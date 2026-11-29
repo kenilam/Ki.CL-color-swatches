@@ -71,7 +71,7 @@
       "files": [
         "**/*.config.{ts,js,mjs,cjs}",
         "**/codegen.ts",
-        "Standalone/remotes.ts"
+        "Client/src/standalone/remotes.ts"
       ],
       "rules": {
         "import/no-default-export": "off"

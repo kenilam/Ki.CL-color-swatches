@@ -21,16 +21,16 @@ run:
 	@scripts/free-port.sh $(DEV_PORT)
 	@scripts/free-port.sh $(SERVER_PORT)
 	@echo ⌛ running development...
-	yarn run types; yarn run server & yarn run client & yarn run standalone
+	yarn run types; yarn run serve & yarn run build:watch & yarn run development
 
 run.production:
 	@scripts/free-port.sh $(DEV_PORT)
 	@echo ⌛ running production...
-	yarn run production
+	yarn run build && NODE_ENV=production yarn run serve
 
 run.server:
 	@echo ⌛ running the server...
-	yarn run server
+	yarn run serve
 
 start:
 	@echo ⌛ starting...
@@ -59,17 +59,17 @@ registry.local:
 # make examples HEXES="#FFFFFF #000000" makes up to five ready picked colors the
 # examples every visitor sees first. MONGODB_DATABASE picks the database.
 examples:
-	@yarn run color-swatches examples $(foreach hex,$(HEXES),'$(hex)')
+	@yarn run script examples $(foreach hex,$(HEXES),'$(hex)')
 
 # make refilm IDS="<id> <id>" makes those color swatches' films again, with
 # their own sound; without IDS, every ready one. Each is one more paid film.
 refilm:
-	@yarn run color-swatches refilm $(IDS)
+	@yarn run script refilm $(IDS)
 
 # make resound IDS="<id> <id>" cleans those films' sound again with the current
 # settings, from Gemini's original, and keeps the picture. Nothing is paid for.
 resound:
-	@yarn run color-swatches resound $(IDS)
+	@yarn run script resound $(IDS)
 
 # This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
