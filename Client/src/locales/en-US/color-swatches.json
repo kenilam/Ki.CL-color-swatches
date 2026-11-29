@@ -45,6 +45,7 @@
   "color_swatches_left_one": "{{count}} color swatch left",
   "color_swatches_left_other": "{{count}} color swatches left",
   "color_swatches_left_zero": "none left",
+  "description": "Turns your color into a named color swatch, a soft moving film and a matching sound.",
   "error_busy": "A color swatch is still being made. Wait for it to finish.",
   "error_color": "This isn’t a color. Pick one from the list.",
   "error_empty": "Choose a picture.",
