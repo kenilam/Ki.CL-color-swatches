@@ -11,7 +11,7 @@ make start         # first run: copies .env.template, installs, and runs the sta
 make run.server    # the service on port 3601
 ```
 
-The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`. The standalone page needs a Ki.CL gateway that knows this service: `make registry.local DIR=../Ki.CL-api/.registry-local`.
+The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`. The standalone page needs a Ki.CL gateway that knows this service: `make registry.local` writes its record to the local registry, `~/.kicl/registry`, which a local gateway reads.
 
 ## Release
 

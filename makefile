@@ -46,11 +46,13 @@ types:
 	yarn run types
 	@echo done
 
-# A record for a local gateway's registry: `make registry.local DIR=../Ki.CL-api/.registry-local`.
+# This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
+REGISTRY ?= $(HOME)/.kicl/registry
+
 registry.local:
-	@mkdir -p $(DIR)/services
-	@yarn run registry record http://localhost:3601/api > $(DIR)/services/color-swatches.json
-	@echo "wrote $(DIR)/services/color-swatches.json"
+	@mkdir -p $(REGISTRY)/services
+	@yarn run registry record http://localhost:3601/api > $(REGISTRY)/services/color-swatches.json
+	@echo "wrote $(REGISTRY)/services/color-swatches.json"
 
 # make examples HEXES="#FFFFFF #000000" makes up to five ready picked colors the
 # examples every visitor sees first. MONGODB_DATABASE picks the database.
