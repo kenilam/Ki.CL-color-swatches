@@ -9,6 +9,7 @@ make start            # first run: copies .env.template, installs, runs the stan
 make run              # the standalone page on PORT (3600)
 make run.server       # the service on COLOR_SWATCHES_SERVER_PORT (3601)
 make registry.local DIR=../Ki.CL-api/.registry-local   # this service's record for a local gateway
+make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint
 yarn workspace @ki-cl/color-swatches codegen   # the client's typed documents, from the service's schema
@@ -30,4 +31,4 @@ yarn workspace @ki-cl/color-swatches codegen   # the client's typed documents, f
 - `Client/src/preview`, exposed as `./preview`: `Preview`, the preset's film, for wherever the host shows one. Ki.CL loads both by these names.
 - Its documents are in `Client/src/operations.graphql`, typed by codegen from the service's own schema, so a change here never needs a Ki.CL-api release. Queries run through the consumer's Apollo client.
 - `Client/src/standalone`: the page this repo serves on its own, at the site's root, with its own session gate and Apollo client, set up with Ki.CL-i18n's backend. Its files come from the dev deployment, at `KICL_FILES_URL` in `.env`.
-- Words: `Client/src/locales/en-US/color-swatches.json`, sent to Ki.CL-i18n by the `Words` step before each deploy.
+- Words: `Client/src/locales/en-US/color-swatches.json`, sent to Ki.CL-i18n by the `Words` step before each deploy, and by `make words` to the local service.
