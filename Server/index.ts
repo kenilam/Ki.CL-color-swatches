@@ -9,6 +9,7 @@ import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHt
 import { expressMiddleware } from '@as-integrations/express5';
 import express from 'express';
 
+import * as accounts from './accounts.js';
 import { runColorSwatchTask } from './color-swatch/task.js';
 import * as database from './database.js';
 import * as language from './language.js';
@@ -73,6 +74,8 @@ async function start() {
     '/internal/runs',
     tasks.route({ 'color-swatch': runColorSwatchTask })
   );
+
+  app.post('/internal/accounts/deleted', express.json(), accounts.deleted);
 
   app.get('/files/:name', storage.serve);
   app.head('/files/:name', storage.serve);
