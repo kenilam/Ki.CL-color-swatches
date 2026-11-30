@@ -10,9 +10,11 @@ import { expressMiddleware } from '@as-integrations/express5';
 import express from 'express';
 
 import * as accounts from './accounts.js';
+import * as clientKey from './client-key.js';
 import { runColorSwatchTask } from './color-swatch/task.js';
 import * as database from './database.js';
 import * as language from './language.js';
+import * as push from './push.js';
 import { precompressed } from './precompressed.js';
 import { schema, type Context } from './schema.js';
 import * as sockets from './sockets.js';
@@ -49,6 +51,15 @@ async function start() {
   await database.connect();
   await server.start();
 
+  app.post(
+    '/internal/accounts/deleted',
+    push.check,
+    express.json(),
+    accounts.deleted
+  );
+
+  app.use(clientKey.check);
+
   app.use(
     '/api',
     express.json({ limit: '12mb' }),
@@ -72,8 +83,6 @@ async function start() {
     '/internal/runs',
     tasks.route({ 'color-swatch': runColorSwatchTask })
   );
-
-  app.post('/internal/accounts/deleted', express.json(), accounts.deleted);
 
   app.get('/files/:name', storage.serve);
   app.head('/files/:name', storage.serve);

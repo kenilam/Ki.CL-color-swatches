@@ -1,6 +1,8 @@
 import * as pubsub from '@google-cloud/pubsub';
 
+import * as clientKey from '@/client-key.js';
 import type { ColorSwatchResult } from '@/color-swatch/result.js';
+import * as environment from '@/environment.js';
 
 type Level = 'confirm' | 'error' | 'info';
 
@@ -49,7 +51,10 @@ async function send(notice: Record<string, unknown>): Promise<void> {
     if (LOCAL_URL) {
       await fetch(`${LOCAL_URL}/internal/notices`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
+        },
         body: JSON.stringify({
           message: {
             data: Buffer.from(JSON.stringify(notice)).toString('base64'),
