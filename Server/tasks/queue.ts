@@ -1,5 +1,7 @@
 import { CloudTasksClient } from '@google-cloud/tasks';
 
+import * as clientKey from '@/client-key.js';
+import * as environment from '@/environment.js';
 import * as language from '@/language.js';
 
 export type Run = 'color-swatch';
@@ -57,7 +59,10 @@ export async function later(
       httpRequest: {
         httpMethod: 'POST',
         url: `${config.url}/internal/runs/${run}`,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
+        },
         body: Buffer.from(JSON.stringify(body)).toString('base64'),
         oidcToken: {
           serviceAccountEmail: config.serviceAccountEmail,

@@ -31,3 +31,9 @@ export const MONGODB_ATLAS_URI = read('MONGODB_ATLAS_URI');
 export const MONGODB_DATABASE = read('MONGODB_DATABASE');
 
 export const GOOGLE_STORAGE_BUCKET_ID = read('GOOGLE_STORAGE_BUCKET_ID');
+
+export const KICL_CLIENT_KEY = read('KICL_CLIENT_KEY');
+
+// Optional: the account Pub/Sub signs its pushes as. Empty, as locally, a push needs the client key.
+export const PUSH_SERVICE_ACCOUNT =
+  process.env.PUSH_SERVICE_ACCOUNT || undefined;
