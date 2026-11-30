@@ -4,6 +4,7 @@ import { makeExecutableSchema } from '@graphql-tools/schema';
 import { DateTimeResolver } from 'graphql-scalars';
 
 import { resolvers } from './color-swatch/resolver.js';
+import * as federation from './federation.js';
 
 export interface Context {
   /** The visitor, from the access token the gateway already checked. */
@@ -15,7 +16,9 @@ export const typeDefs = readFileSync(
   'utf8'
 );
 
+const subgraph = federation.subgraph(typeDefs);
+
 export const schema = makeExecutableSchema({
-  typeDefs,
-  resolvers: [{ DateTime: DateTimeResolver }, resolvers],
+  typeDefs: [typeDefs, subgraph.typeDefs],
+  resolvers: [{ DateTime: DateTimeResolver }, resolvers, subgraph.resolvers],
 });
