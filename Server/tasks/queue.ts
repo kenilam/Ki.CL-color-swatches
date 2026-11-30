@@ -16,11 +16,8 @@ let client: CloudTasksClient | null = null;
 function queueConfig() {
   const queue = process.env.RUNS_QUEUE;
   const url = process.env.RUNS_URL;
-  const serviceAccountEmail = process.env.RUNS_SERVICE_ACCOUNT;
 
-  return queue && url && serviceAccountEmail
-    ? { queue, url, serviceAccountEmail }
-    : null;
+  return queue && url ? { queue, url } : null;
 }
 
 export function queued(): boolean {
@@ -64,10 +61,6 @@ export async function later(
           [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
         },
         body: Buffer.from(JSON.stringify(body)).toString('base64'),
-        oidcToken: {
-          serviceAccountEmail: config.serviceAccountEmail,
-          audience: config.url,
-        },
       },
     },
   });
