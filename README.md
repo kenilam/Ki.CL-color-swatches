@@ -11,11 +11,11 @@ make start         # first run: copies .env.template to .env and stops; fill in 
 make run.server    # the service on COLOR_SWATCHES_SERVER_PORT
 ```
 
-`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`. The standalone page needs a Ki.CL api that knows this service: `make registry.local` writes its record to the local registry folder at `REGISTRY`, which a local api reads.
+`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`.
 
 ## Release
 
-A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-color-swatches-develop` trigger, which deploys `ki-cl-color-swatches-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-color-swatches-main` deploys `ki-cl-color-swatches`. Each build checks the schema against the other services in the registry (`Check`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`).
+A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-color-swatches-develop` trigger, which deploys `ki-cl-color-swatches-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-color-swatches-main` deploys `ki-cl-color-swatches`. Each build sends its English (`Words`), then deploys.
 
 GitHub hasn't registered the Release workflow in this repo yet, so until it does, `main` moves with `git push origin origin/develop:main`.
 

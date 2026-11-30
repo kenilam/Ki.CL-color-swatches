@@ -43,12 +43,6 @@ typecheck:
 	yarn run typecheck
 	@echo done
 
-# This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
-registry.local:
-	@mkdir -p $(call env,REGISTRY)/services
-	@yarn run registry record $(call env,KICL_COLOR_SWATCHES_URL)/api > $(call env,REGISTRY)/services/color-swatches.json
-	@echo "wrote $(call env,REGISTRY)/services/color-swatches.json"
-
 # make examples HEXES="#FFFFFF #000000" makes up to five ready picked colors the
 # examples every visitor sees first. MONGODB_DATABASE picks the database.
 examples:
