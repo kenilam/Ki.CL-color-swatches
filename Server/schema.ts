@@ -7,7 +7,7 @@ import { resolvers } from './color-swatch/resolver.js';
 import * as federation from './federation.js';
 
 export interface Context {
-  /** The visitor, from the access token the gateway already checked. */
+  /** The visitor, from the access token the api already checked. */
   owner: string | null;
 }
 
