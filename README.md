@@ -11,7 +11,7 @@ make start         # first run: copies .env.template to .env and stops; fill in 
 make run.server    # the service on COLOR_SWATCHES_SERVER_PORT
 ```
 
-`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`.
+`make start` runs the page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The service needs ffmpeg (`brew install ffmpeg`), a MongoDB database, the pipeline bucket and the model keys in `.env`.
 
 ## Release
 
