@@ -15,7 +15,7 @@ make run.server    # the service on COLOR_SWATCHES_SERVER_PORT
 
 ## Release
 
-A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-color-swatches-develop` trigger, which deploys `ki-cl-color-swatches-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-color-swatches-main` deploys `ki-cl-color-swatches`. Each build checks the schema against the other services in the registry (`Check`), stops if the service lets anyone invoke it (`Private`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`).
+A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-color-swatches-develop` trigger, which deploys `ki-cl-color-swatches-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-color-swatches-main` deploys `ki-cl-color-swatches`. Each build checks the schema against the other services in the registry (`Check`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`).
 
 GitHub hasn't registered the Release workflow in this repo yet, so until it does, `main` moves with `git push origin origin/develop:main`.
 
