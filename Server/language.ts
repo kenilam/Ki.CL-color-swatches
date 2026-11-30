@@ -10,7 +10,7 @@ export const SOURCE = 'en-US';
 
 const TTL_MS = 60_000;
 const TIMEOUT_MS = 3_000;
-const I18N_URL = process.env.I18N_URL?.replace(/\/$/, '');
+const KICL_I18N_URL = process.env.KICL_I18N_URL?.replace(/\/$/, '');
 
 const storage = new AsyncLocalStorage<string[]>();
 const answers = new Map<string, { value: unknown; at: number }>();
@@ -19,7 +19,7 @@ async function ask<T>(
   path: `/internal/${string}`,
   init: RequestInit = {}
 ): Promise<T | undefined> {
-  if (!I18N_URL) {
+  if (!KICL_I18N_URL) {
     return undefined;
   }
 
@@ -35,7 +35,7 @@ async function ask<T>(
 
     headers.set(clientKey.HEADER, environment.KICL_CLIENT_KEY);
 
-    const response = await fetch(`${I18N_URL}${path}`, {
+    const response = await fetch(`${KICL_I18N_URL}${path}`, {
       ...init,
       headers,
       signal: AbortSignal.timeout(TIMEOUT_MS),

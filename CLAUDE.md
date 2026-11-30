@@ -9,7 +9,7 @@ make start            # first run: copies .env.template to .env and stops for yo
 make run              # the standalone page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
 make run.server       # the service on COLOR_SWATCHES_SERVER_PORT
 make registry.local   # this service's record, at KICL_COLOR_SWATCHES_URL, in the local registry folder at REGISTRY, for a local api
-make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
+make words            # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
 make typecheck        # both workspaces
 make lint
 yarn workspace client run codegen   # the client's typed documents, from the service's schema
@@ -25,7 +25,7 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - `KICL_CLIENT_KEY` is the key every service checks first, this one included, and the one the service sends to i18n, to its Cloud Tasks and, locally, to notifications. The deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution. The page's proxy and its own api send it as `x-client-key` on everything they forward or call, and `make types` sends it with each download, so a browser never sees it. It is the key of the environment the URLs point at.
 - `KICL_API_URL`, `KICL_DESIGN_URL` and `KICL_I18N_URL` are the roots of the units the page places at `/api/client`, `/design` and `/i18n`, and where `make types` downloads their types. `KICL_CORE_URL` is core, for `/assets`. `KICL_COLOR_SWATCHES_URL` is this repo's own service, for `/color-swatches` and `/files`, and the address `make registry.local` records.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE` hold the `color_swatches` collection; locally it's the same database as core. `GOOGLE_STORAGE_BUCKET_ID` is the pipeline bucket, which the service reads locally with your own gcloud credentials (`gcloud auth application-default login`).
-- `I18N_URL` is Ki.CL-i18n, for the language list and what a visitor's `Accept-Language` means, and where `make words` sends this repo's English. Left empty, names are in English.
+- `KICL_I18N_URL` is also where the service asks for the language list and what a visitor's `Accept-Language` means, and where `make words` sends this repo's English. Left empty, names are in English.
 - Optional: `NOTIFICATIONS_TOPIC` is the topic each step is told on. Without it a step is posted to `NOTIFICATIONS_URL`, a local notifications service, and without either it isn't told. `RUNS_QUEUE` and `RUNS_URL` are the Cloud Tasks queue that runs the work after a request answers, and the service's own URL it calls, with the client key as a header; left empty, as locally, the work runs in this process. `GRAPHQL_INTROSPECTION=true` opens the schema.
 - Optional: the model keys, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY` with `GROQ_TEXT_MODEL`, `CLOUDFLARE_ACCOUNT_ID` with `CLOUDFLARE_API_TOKEN`, and `POLLINATIONS_API_KEY`. A provider without its key is skipped, except Pollinations, which runs without one unless `POLLINATIONS_IMAGE_ENABLED=false`. The model lists, the limits and `FFMPEG_PATH` (`GEMINI_*_MODEL`, `GEMINI_*_MODELS`, `OPENAI_VISION_MODEL`, `COLOR_SWATCH_*`) keep the defaults in code when they're empty.
 
