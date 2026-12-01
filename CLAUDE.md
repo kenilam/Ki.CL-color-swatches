@@ -39,6 +39,7 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - Languages come from Ki.CL-i18n (`Server/language.ts`): `GET /internal/locales` for the languages a name is translated into, and `GET /internal/accept-language` for what a visitor's header means, each answer kept for 60 seconds. When it can't answer, names are in English.
 - No sentence a person reads is written here. A refusal is a GraphQL error with `code` and `reason` (`busy`, `too_soon`, `limit`, `empty`, `too_large` with `size`, `type`, `color`), a failure is `REJECTED` or `UNAVAILABLE`, and the remote shows the words.
 - Each step is told to Ki.CL-notifications through the `NOTIFICATIONS_TOPIC` Pub/Sub topic (`Server/notify.ts`), with its words as keys in this experiment's `color-swatches` namespace and a link relative to this unit's root, `/<id>`, which Ki.CL resolves.
+- The image bundles the server with esbuild (`yarn build:server`, into `Server/dist/index.js`) and starts it with `node` alone. Starting it through `yarn serve` kept two yarn processes, tsx's CLI and esbuild running beside it, about 140 MiB in a 512 MiB container. Every server script runs from the repo root, and the server opens its files by paths from there (`Server/color-swatch/schema.graphql`, `Client/dist`, `.env`), because inside the bundle every module's `import.meta.url` is the bundle's own.
 
 ## Client
 
