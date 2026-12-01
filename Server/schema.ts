@@ -12,7 +12,7 @@ export interface Context {
 }
 
 export const typeDefs = readFileSync(
-  new URL('./color-swatch/schema.graphql', import.meta.url),
+  'Server/color-swatch/schema.graphql',
   'utf8'
 );
 

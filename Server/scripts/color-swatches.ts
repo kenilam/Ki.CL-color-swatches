@@ -2,11 +2,6 @@
  * Chooses the color swatches every visitor sees first on the page's index, and
  * makes ready color swatches' films again.
  *
- * Run (MONGODB_DATABASE picks the database, as for the server):
- *   npx tsx Server/Scripts/color swatch.ts examples <hex> [<hex> ...]
- *   npx tsx Server/Scripts/color swatch.ts refilm [<id> ...]
- *   npx tsx Server/Scripts/color swatch.ts resound <id> [<id> ...]
- *
  * examples: each hex is a picked color whose color swatch is ready. They replace
  * the examples there were, up to five, and are listed in the order they were
  * made. A color swatch is made through the API, by picking its color on the page,
