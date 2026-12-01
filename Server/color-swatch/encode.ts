@@ -18,6 +18,11 @@ const SOUND = [
   '-ar', '48000',
 ];
 
+// The service has one vCPU, but ffmpeg counts every core of the host and gives its decoder and encoder a thread
+// for each, every one holding its own frames. On one vCPU that doubled the encode's peak memory and made it about
+// 2.5 times slower.
+const THREADS = ['-threads', '1'];
+
 // Gemini's 1080p film is 7 to 13 MB; at CRF 24 it's 2 to 4 MB and about 43 dB PSNR from it.
 const FILM = [
   '-c:v', 'libx264',
@@ -26,6 +31,7 @@ const FILM = [
   '-maxrate', '5M',
   '-bufsize', '10M',
   '-pix_fmt', 'yuv420p',
+  ...THREADS,
   ...SOUND,
   '-movflags', '+faststart',
 ];
@@ -62,7 +68,7 @@ function ffmpeg(args: string[]): Promise<string> {
 
 // Whether the encoded film has a sound track loud enough to be heard.
 async function run(input: string, output: string, args: string[]): Promise<boolean> {
-  const log = await ffmpeg(['-y', '-i', input, ...args, output]);
+  const log = await ffmpeg(['-y', ...THREADS, '-i', input, ...args, output]);
 
   if (!AUDIO.test(log)) {
     return false;
