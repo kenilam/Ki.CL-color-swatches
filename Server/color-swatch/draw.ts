@@ -96,6 +96,7 @@ export async function drawStill(
   let notes: string[] = [];
 
   for (let attempt = 1; attempt <= attempts(); attempt += 1) {
+    const started = Date.now();
     const image = await runProviderFailover(
       buildWideImageProviders(
         stillPrompt(hex, description, notes),
@@ -106,7 +107,7 @@ export async function drawStill(
     const score = await review(image.buffer, hex, description);
 
     console.log(
-      `${LOG} still ${attempt} ${image.generator} ${score ? JSON.stringify(score) : 'unreviewed'}`
+      `${LOG} still ${attempt} ${image.generator} in ${Math.round((Date.now() - started) / 1000)}s ${score ? JSON.stringify(score) : 'unreviewed'}`
     );
 
     if (!best || overall(score) > overall(best.score)) {
