@@ -53,6 +53,12 @@ examples:
 refilm:
 	@yarn run script refilm $(IDS)
 
+# make remove IDS="<id> <id>" takes those color swatches out of the database with
+# their files, even one still being made. MONGODB_DATABASE picks the database.
+# There's no undo.
+remove:
+	@yarn run script remove $(IDS)
+
 # This repo's English, sent to KICL_I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
 	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales
