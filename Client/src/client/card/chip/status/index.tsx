@@ -9,6 +9,7 @@ import { useCard } from 'color-swatches/client/use-card';
 
 const STAGES = {
   ANIMATING: 'animating',
+  ENCODING: 'encoding',
   DRAWING: 'drawing',
   NAMING: 'naming',
 } as const;
@@ -28,7 +29,10 @@ const Status: React.FunctionComponent = () => {
   if (colorSwatch?.failure) {
     return (
       <Text is='p' level='error'>
-        {t('failure', { context: colorSwatch.failure === 'REJECTED' ? 'rejected' : 'unavailable' })}
+        {t('failure', {
+          context:
+            colorSwatch.failure === 'REJECTED' ? 'rejected' : 'unavailable',
+        })}
       </Text>
     );
   }

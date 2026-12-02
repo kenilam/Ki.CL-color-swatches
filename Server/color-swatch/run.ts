@@ -139,7 +139,7 @@ export async function makeColorSwatch(id: Types.ObjectId): Promise<void> {
     const original = await persistVideo({ id: String(id), buffer: film });
 
     // The page plays Gemini's film, muted, while it's encoded.
-    await save(id, { video: original });
+    await save(id, { stage: ColorSwatchStage.Encoding, video: original });
 
     const { audio, video } = await finishFilm(String(id), film);
 
