@@ -1,6 +1,6 @@
 /**
- * Chooses the color swatches every visitor sees first on the page's index, and
- * makes ready color swatches' films again.
+ * Chooses the color swatches every visitor sees first on the page's index,
+ * makes ready color swatches' films again, and removes color swatches.
  *
  * examples: each hex is a picked color whose color swatch is ready. They replace
  * the examples there were, up to five, and are listed in the order they were
@@ -9,19 +9,23 @@
  *
  * refilm: sets each color swatch's photograph moving again, with its own sound,
  * for the color swatches named, or every ready one. Each is one more paid film.
+ *
+ * remove: takes the color swatches named out of the database, with their files,
+ * even one still being made. There's no undo.
  */
 import '@/environment.js';
 
 import mongoose from 'mongoose';
 
 import { finishFilm, makeFilm } from '@/color-swatch/film.js';
+import * as forget from '@/color-swatch/forget.js';
 import { readStored } from '@/color-swatch/persist.js';
 import * as database from '@/database.js';
 import { ColorSwatches } from '@/models.js';
 import { ColorSwatchSource, ColorSwatchStatus } from '@/types.js';
 
 const USAGE =
-  'Usage: swatch.ts examples <hex> [<hex> ...], up to five; or swatch.ts refilm [<id> ...]';
+  'Usage: swatch.ts examples <hex> [<hex> ...], up to five; swatch.ts refilm [<id> ...]; or swatch.ts remove <id> [<id> ...]';
 const HEX = /^#[0-9a-f]{6}$/i;
 const MAX_EXAMPLES = 5;
 
@@ -100,6 +104,23 @@ async function refilm(ids: string[]): Promise<void> {
   }
 }
 
+async function remove(database: string, ids: string[]): Promise<void> {
+  if (
+    !ids.length ||
+    !ids.every((id) => {
+      return mongoose.isValidObjectId(id);
+    })
+  ) {
+    throw new Error(USAGE);
+  }
+
+  const removed = await forget.colorSwatches({ _id: { $in: ids } });
+
+  console.log(
+    `${removed} of ${ids.length} color swatch(es) removed from ${database}, with their files.`
+  );
+}
+
 async function run(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   const commands: Record<string, () => Promise<void>> = {
@@ -108,6 +129,9 @@ async function run(): Promise<void> {
     },
     refilm: () => {
       return refilm(rest);
+    },
+    remove: () => {
+      return remove(mongoose.connection.name, rest);
     },
   };
 

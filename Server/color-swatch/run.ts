@@ -27,20 +27,41 @@ function describe(input: ColorSwatchInput): Promise<Description> {
     : describeUpload(input.image, input.mime);
 }
 
+// Whether the color swatch was still being made, and so took the update.
 async function save(
   id: Types.ObjectId,
   update: UpdateQuery<IColorSwatch>
-): Promise<void> {
+): Promise<boolean> {
   const colorSwatch = await ColorSwatches.findOneAndUpdate(
     { _id: id, status: ColorSwatchStatus.Making },
     update,
     { returnDocument: 'after' }
   ).lean();
 
-  if (colorSwatch) {
-    publishColorSwatchUpdated(toResult(colorSwatch));
-    await notify.step(toResult(colorSwatch));
+  if (!colorSwatch) {
+    return false;
   }
+
+  publishColorSwatchUpdated(toResult(colorSwatch));
+  await notify.step(toResult(colorSwatch));
+
+  return true;
+}
+
+// A color swatch removed while it's made keeps nothing: the files this step stored go too, and the run stops.
+async function keep(
+  id: Types.ObjectId,
+  update: UpdateQuery<IColorSwatch>,
+  stored: string[]
+): Promise<boolean> {
+  if (await save(id, update)) {
+    return true;
+  }
+
+  console.log(`${LOG} ${id} is no longer being made, so its run stopped`);
+  await Promise.all(stored.map(removeStored));
+
+  return false;
 }
 
 export async function failColorSwatch(
@@ -130,25 +151,39 @@ export async function makeColorSwatch(id: Types.ObjectId): Promise<void> {
         }),
     ]);
 
-    await save(id, {
-      stage: ColorSwatchStage.Animating,
-      still: await persistStill({ id: String(id), buffer: still.buffer }),
-    });
+    const stored = await persistStill({ id: String(id), buffer: still.buffer });
+
+    if (
+      !(await keep(id, { stage: ColorSwatchStage.Animating, still: stored }, [
+        stored,
+      ]))
+    ) {
+      return;
+    }
 
     const film = await makeFilm(String(id), still.buffer, description);
     const original = await persistVideo({ id: String(id), buffer: film });
 
     // The page plays Gemini's film, muted, while it's encoded.
-    await save(id, { stage: ColorSwatchStage.Encoding, video: original });
+    if (
+      !(await keep(id, { stage: ColorSwatchStage.Encoding, video: original }, [
+        original,
+      ]))
+    ) {
+      return;
+    }
 
     const { audio, video } = await finishFilm(String(id), film);
 
-    await save(id, {
-      status: ColorSwatchStatus.Ready,
-      stage: null,
-      audio,
-      video,
-    });
+    if (
+      !(await keep(
+        id,
+        { status: ColorSwatchStatus.Ready, stage: null, audio, video },
+        [video, original]
+      ))
+    ) {
+      return;
+    }
 
     const seconds = Math.round(
       (Date.now() - colorSwatch.startedAt.getTime()) / 1000
