@@ -13,12 +13,12 @@ import { useCard } from 'color-swatches/client/use-card';
 // Context
 import { useFilmContext } from 'color-swatches/film/context';
 
-// Busy while the film is still being made, then pauses and plays it.
+// Busy until the film exists, then pauses and plays it, Gemini's film included while it's encoded.
 const Play: React.FunctionComponent = () => {
   const { t } = useTranslation('color-swatches');
   const film = useFilmContext();
   const card = useCard();
-  const making = Boolean(card?.stage);
+  const making = Boolean(card?.stage && !card.video);
   const { prefersReducedMotion } = useResponsive();
 
   if (!film || prefersReducedMotion || (!card?.video && !making)) {
