@@ -1,7 +1,7 @@
 import React from 'react';
 
 // Routes
-import { Routes } from 'design/router';
+import { Navigate, Route, Routes } from 'design/router';
 
 // Partials
 import { ColorSwatchesProvider } from './context';
@@ -15,6 +15,7 @@ const ColorSwatches: React.FunctionComponent = () => {
       <Routes>
         {Home}
         {Card}
+        <Route path='*' element={<Navigate replace to='..' />} />
       </Routes>
     </ColorSwatchesProvider>
   );

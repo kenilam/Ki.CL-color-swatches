@@ -18,14 +18,6 @@ const Status: React.FunctionComponent = () => {
   const { t } = useTranslation('color-swatches');
   const colorSwatch = useCard();
 
-  if (colorSwatch === null) {
-    return (
-      <Text is='p' variant='secondary'>
-        {t('missing')}
-      </Text>
-    );
-  }
-
   if (colorSwatch?.failure) {
     return (
       <Text is='p' level='error'>

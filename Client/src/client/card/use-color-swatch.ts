@@ -32,7 +32,7 @@ const useColorSwatch = () => {
     variables: { id: id ?? '' },
   });
 
-  return { id: id ?? null, loading, missing: !loading && !data?.colorSwatch };
+  return { missing: !loading && !data?.colorSwatch };
 };
 
 export { useColorSwatch };

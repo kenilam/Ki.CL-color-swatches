@@ -17,7 +17,7 @@ const Name: React.FunctionComponent = () => {
     );
   }
 
-  return colorSwatch === null ? null : <Skeleton className='kicl-inline-size-md' />;
+  return <Skeleton className='kicl-inline-size-md' />;
 };
 
 export { Name };

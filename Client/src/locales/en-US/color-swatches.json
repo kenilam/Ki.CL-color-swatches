@@ -68,7 +68,6 @@
   "label_source": "Start from",
   "lede": "Move the color to open the color swatch nearest to it, or make a new one in exactly that color. You can also start from a picture.",
   "lede_spent": "Move the color to open the color swatch nearest to it.",
-  "missing": "This color swatch couldn’t be found.",
   "mode_pick": "Pick a color",
   "mode_upload": "Upload a picture",
   "notification_animating": "Setting it in motion…",
