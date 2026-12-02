@@ -6,6 +6,9 @@ import classNames from 'classnames';
 // Components
 import { Frame, Layout } from 'design/components';
 
+// Routes
+import { Navigate } from 'design/router';
+
 // Partials
 import { Back } from 'color-swatches/client/back';
 import { FilmProvider } from 'color-swatches/film/context';
@@ -27,8 +30,12 @@ import { useColorSwatch } from './use-color-swatch';
 import { CLASS_NAME, DRIFT } from './constants';
 
 const Contents: React.FunctionComponent = () => {
-  useColorSwatch();
+  const { missing } = useColorSwatch();
   const theme = useRouteTheme();
+
+  if (missing) {
+    return <Navigate replace to='..' />;
+  }
 
   return (
     <FilmProvider>

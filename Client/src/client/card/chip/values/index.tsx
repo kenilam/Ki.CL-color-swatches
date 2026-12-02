@@ -3,9 +3,6 @@ import React from 'react';
 // Components
 import { Layout } from 'design/components';
 
-// Hooks
-import { useCard } from 'color-swatches/client/use-card';
-
 // Partials
 import { Value } from './value';
 
@@ -13,12 +10,6 @@ import { Value } from './value';
 import { TERMS } from './constants';
 
 const Values: React.FunctionComponent = () => {
-  const colorSwatch = useCard();
-
-  if (colorSwatch === null) {
-    return null;
-  }
-
   return (
     <Layout gap='narrowest'>
       <dl>
