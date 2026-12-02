@@ -4,7 +4,7 @@
   "description": "Ki.CL color swatches: the experiment that turns a color or a photo into a named swatch with a still, a looping film and a tone",
   "type": "module",
   "private": true,
-  "packageManager": "yarn@4.17.1",
+  "packageManager": "yarn@4.19.0",
   "engines": {
     "node": ">=24"
   },
