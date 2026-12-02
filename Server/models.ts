@@ -33,7 +33,6 @@ export interface IColorSwatch extends Document {
   tone: ColorSwatchTone | null;
   still: string | null;
   video: string | null;
-  original: string | null;
   audio: boolean;
   failure: ColorSwatchFailure | null;
   example: boolean;
@@ -65,8 +64,6 @@ const ColorSwatchSchema = new Schema<IColorSwatch>(
     tone: { type: Schema.Types.Mixed, default: null },
     still: { type: String, default: null },
     video: { type: String, default: null },
-    // Gemini's film as it came, before it was encoded.
-    original: { type: String, default: null },
     // The film has its own sound track.
     audio: { type: Boolean, default: false },
     failure: { type: String, default: null },

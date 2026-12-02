@@ -6,6 +6,7 @@ import * as storage from '@/storage/index.js';
 import type { ColorSwatchResult } from './result.js';
 
 export const readStored = storage.read;
+export const removeStored = storage.remove;
 
 type Props = Pick<ColorSwatchResult, 'id'> & { buffer: Buffer };
 
@@ -30,16 +31,6 @@ export const persistStill = (props: Props) => {
     ...props,
     extension: imageExtension(props.buffer),
     contentType: imageContentType(props.buffer),
-  });
-};
-
-// Gemini's film as it came, kept so its sound can be cleaned again with other settings.
-export const persistOriginal = (props: Props) => {
-  return save({
-    ...props,
-    id: `${props.id}-original`,
-    extension: 'mp4',
-    contentType: 'video/mp4',
   });
 };
 

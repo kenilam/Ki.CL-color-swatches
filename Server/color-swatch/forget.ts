@@ -10,15 +10,15 @@ import * as storage from '@/storage/index.js';
  */
 export async function owner({ userGUID }: Deleted): Promise<void> {
   const owned = await ColorSwatches.find({ ownerGUID: userGUID })
-    .select('still video original')
+    .select('still video')
     .lean();
 
   if (!owned.length) {
     return;
   }
 
-  const names = owned.flatMap(({ still, video, original }) => {
-    return [still, video, original].filter((name) => {
+  const names = owned.flatMap(({ still, video }) => {
+    return [still, video].filter((name) => {
       return name !== null;
     });
   });

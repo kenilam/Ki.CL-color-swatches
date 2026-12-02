@@ -53,11 +53,6 @@ examples:
 refilm:
 	@yarn run script refilm $(IDS)
 
-# make resound IDS="<id> <id>" cleans those films' sound again with the current
-# settings, from Gemini's original, and keeps the picture. Nothing is paid for.
-resound:
-	@yarn run script resound $(IDS)
-
 # This repo's English, sent to KICL_I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
 	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales

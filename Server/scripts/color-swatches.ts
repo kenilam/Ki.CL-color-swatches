@@ -9,24 +9,19 @@
  *
  * refilm: sets each color swatch's photograph moving again, with its own sound,
  * for the color swatches named, or every ready one. Each is one more paid film.
- *
- * resound: cleans the sound of the named color swatches' films again with the
- * current settings, from Gemini's original, keeping the picture. Nothing is
- * paid for. A film made before originals were kept has to be made again.
  */
 import '@/environment.js';
 
 import mongoose from 'mongoose';
 
-import { encodeSound } from '@/color-swatch/encode.js';
-import { makeFilm } from '@/color-swatch/film.js';
-import { persistVideo, readStored } from '@/color-swatch/persist.js';
+import { finishFilm, makeFilm } from '@/color-swatch/film.js';
+import { readStored } from '@/color-swatch/persist.js';
 import * as database from '@/database.js';
 import { ColorSwatches } from '@/models.js';
 import { ColorSwatchSource, ColorSwatchStatus } from '@/types.js';
 
 const USAGE =
-  'Usage: swatch.ts examples <hex> [<hex> ...], up to five; swatch.ts refilm [<id> ...]; or swatch.ts resound <id> [<id> ...]';
+  'Usage: swatch.ts examples <hex> [<hex> ...], up to five; or swatch.ts refilm [<id> ...]';
 const HEX = /^#[0-9a-f]{6}$/i;
 const MAX_EXAMPLES = 5;
 
@@ -90,53 +85,17 @@ async function refilm(ids: string[]): Promise<void> {
       continue;
     }
 
-    const { audio, original, video } = await makeFilm(
-      String(colorSwatch._id),
-      await readStored(colorSwatch.still),
-      {
-        motion: colorSwatch.motion,
-        scene: colorSwatch.scene,
-        sound: colorSwatch.sound ?? undefined,
-      }
-    );
+    const id = String(colorSwatch._id);
+    const film = await makeFilm(id, await readStored(colorSwatch.still), {
+      motion: colorSwatch.motion,
+      scene: colorSwatch.scene,
+      sound: colorSwatch.sound ?? undefined,
+    });
+    const { audio, video } = await finishFilm(id, film);
 
-    await ColorSwatches.updateOne(
-      { _id: colorSwatch._id },
-      { audio, original, video }
-    );
+    await ColorSwatches.updateOne({ _id: colorSwatch._id }, { audio, video });
     console.log(
       `${colorSwatch.hex} "${colorSwatch.name}" has a new film ${audio ? 'with' : 'without'} sound: ${video}`
-    );
-  }
-}
-
-async function resound(ids: string[]): Promise<void> {
-  if (!ids.length) {
-    throw new Error(USAGE);
-  }
-
-  const colorSwatches = await ColorSwatches.find({
-    _id: { $in: ids },
-    original: { $ne: null },
-  })
-    .select('hex name original')
-    .lean();
-
-  for (const colorSwatch of colorSwatches) {
-    const film = await encodeSound(
-      await readStored(String(colorSwatch.original))
-    );
-    const video = await persistVideo({
-      id: String(colorSwatch._id),
-      buffer: film.buffer,
-    });
-
-    await ColorSwatches.updateOne(
-      { _id: colorSwatch._id },
-      { audio: film.audio, video }
-    );
-    console.log(
-      `${colorSwatch.hex} "${colorSwatch.name}" has its sound cleaned again ${film.audio ? 'with' : 'without'} sound: ${video}`
     );
   }
 }
@@ -149,9 +108,6 @@ async function run(): Promise<void> {
     },
     refilm: () => {
       return refilm(rest);
-    },
-    resound: () => {
-      return resound(rest);
     },
   };
 
