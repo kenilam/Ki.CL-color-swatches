@@ -19,6 +19,7 @@ export async function makeFilm(
   still: Buffer,
   description: Pick<Description, 'motion' | 'scene' | 'sound'>
 ): Promise<{ audio: boolean; original: string; video: string }> {
+  const started = Date.now();
   const made = await runProviderFailover(
     buildLoopProviders({
       frame: still,
@@ -29,6 +30,7 @@ export async function makeFilm(
     }),
     'video'
   );
+  const filmed = Date.now();
 
   // The film is already paid for, so a failed re-encode keeps Gemini's file, played without its
   // sound, rather than failing the color swatch.
@@ -39,10 +41,15 @@ export async function makeFilm(
     return { buffer: made.buffer, audio: false };
   });
 
+  const encoded = Date.now();
   const [original, video] = await Promise.all([
     persistOriginal({ id, buffer: made.buffer }),
     persistVideo({ id, buffer: film.buffer }),
   ]);
+
+  console.log(
+    `${LOG} ${id} film ${made.generator} in ${Math.round((filmed - started) / 1000)}s, encoded in ${Math.round((encoded - filmed) / 1000)}s, stored in ${Math.round((Date.now() - encoded) / 1000)}s`
+  );
 
   return { audio: film.audio, original, video };
 }
