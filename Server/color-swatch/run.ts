@@ -8,10 +8,10 @@ import {
 import { ColorSwatchStage, ColorSwatchStatus } from '@/types.js';
 import { describePick, describeUpload, type Description } from './describe.js';
 import { drawStill } from './draw.js';
-import { makeFilm } from './film.js';
+import { finishFilm, makeFilm } from './film.js';
 import { translateNames } from './name.js';
 import * as notify from './notify.js';
-import { persistStill } from './persist.js';
+import { persistStill, persistVideo, removeStored } from './persist.js';
 import { publishColorSwatchUpdated } from './pubsub.js';
 import { toResult } from './result.js';
 
@@ -135,17 +135,18 @@ export async function makeColorSwatch(id: Types.ObjectId): Promise<void> {
       still: await persistStill({ id: String(id), buffer: still.buffer }),
     });
 
-    const { audio, original, video } = await makeFilm(
-      String(id),
-      still.buffer,
-      description
-    );
+    const film = await makeFilm(String(id), still.buffer, description);
+    const original = await persistVideo({ id: String(id), buffer: film });
+
+    // The page plays Gemini's film, muted, while it's encoded.
+    await save(id, { stage: ColorSwatchStage.Encoding, video: original });
+
+    const { audio, video } = await finishFilm(String(id), film);
 
     await save(id, {
       status: ColorSwatchStatus.Ready,
       stage: null,
       audio,
-      original,
       video,
     });
 
@@ -156,6 +157,15 @@ export async function makeColorSwatch(id: Types.ObjectId): Promise<void> {
     console.log(
       `${LOG} ${id} "${description.name}" ${description.hex} ready in ${seconds}s`
     );
+
+    // A failed encode stores Gemini's film again, under the same name, and it stays.
+    if (video !== original) {
+      await removeStored(original).catch((error: Error) => {
+        console.error(
+          `${LOG} ${id} left ${original} in storage: ${error.message}`
+        );
+      });
+    }
   } catch (error) {
     await failColorSwatch(id, error);
   }

@@ -32,11 +32,13 @@ export type ColorSwatchSource =
 
 /**
  * What a color swatch being made is busy with: naming the color and choosing its
- * scene, drawing the still, then setting the still in motion.
+ * scene, drawing the still, setting the still in motion, then encoding the film and
+ * cleaning its sound.
  */
 export type ColorSwatchStage =
   | 'ANIMATING'
   | 'DRAWING'
+  | 'ENCODING'
   | 'NAMING';
 
 export type ColorSwatchStatus =

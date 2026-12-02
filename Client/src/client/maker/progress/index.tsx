@@ -15,6 +15,7 @@ import { useMakerContext } from 'color-swatches/client/maker/context';
 
 const STAGES = {
   ANIMATING: 'animating',
+  ENCODING: 'encoding',
   DRAWING: 'drawing',
   NAMING: 'naming',
 } as const;

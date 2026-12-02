@@ -21,6 +21,7 @@ export const ColorSwatchStage = values({
   Naming: 'NAMING',
   Drawing: 'DRAWING',
   Animating: 'ANIMATING',
+  Encoding: 'ENCODING',
 } as const);
 export type ColorSwatchStage =
   (typeof ColorSwatchStage)[keyof typeof ColorSwatchStage];

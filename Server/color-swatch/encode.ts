@@ -36,9 +36,6 @@ const FILM = [
   '-movflags', '+faststart',
 ];
 
-// A film made again from Gemini's original keeps its picture and only has its sound cleaned again.
-const RESOUND = ['-c:v', 'copy', ...SOUND, '-movflags', '+faststart'];
-
 const AUDIO = /Stream #\d+:\d+.*: Audio:/;
 
 // A track whose loudest moment is under this is silence, and the page plays the tone instead.
@@ -67,8 +64,8 @@ function ffmpeg(args: string[]): Promise<string> {
 }
 
 // Whether the encoded film has a sound track loud enough to be heard.
-async function run(input: string, output: string, args: string[]): Promise<boolean> {
-  const log = await ffmpeg(['-y', ...THREADS, '-i', input, ...args, output]);
+async function run(input: string, output: string): Promise<boolean> {
+  const log = await ffmpeg(['-y', ...THREADS, '-i', input, ...FILM, output]);
 
   if (!AUDIO.test(log)) {
     return false;
@@ -78,26 +75,18 @@ async function run(input: string, output: string, args: string[]): Promise<boole
 
   return peak !== undefined && peak !== '-inf' && Number(peak) >= FAINTEST;
 }
-async function encode(film: Buffer, args: string[]): Promise<{ buffer: Buffer; audio: boolean }> {
+// `faststart` moves the index to the front, which needs a seekable file rather than a pipe.
+export async function encodeFilm(film: Buffer): Promise<{ buffer: Buffer; audio: boolean }> {
   const folder = await mkdtemp(join(tmpdir(), 'colorSwatch-'));
   const input = join(folder, 'in.mp4');
   const output = join(folder, 'out.mp4');
 
   try {
     await writeFile(input, film);
-    const audio = await run(input, output, args);
+    const audio = await run(input, output);
 
     return { buffer: await readFile(output), audio };
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
-}
-
-// `faststart` moves the index to the front, which needs a seekable file rather than a pipe.
-export function encodeFilm(film: Buffer) {
-  return encode(film, FILM);
-}
-
-export function encodeSound(film: Buffer) {
-  return encode(film, RESOUND);
 }

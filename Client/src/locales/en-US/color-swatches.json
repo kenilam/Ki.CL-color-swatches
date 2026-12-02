@@ -24,7 +24,7 @@
     },
     "steps": {
       "encode": {
-        "text": "The film comes back at 1080p, 7 to 13 MB for eight seconds. [FFmpeg](https://ffmpeg.org/) encodes it again, to 2 to 4 MB, with its index first, so it plays while it loads. Its sound loses the low rumble and the hiss under it, is brought to the same loudness as every other color swatch, and falls silent between its sounds.",
+        "text": "The film comes back at 1080p, 7 to 13 MB for eight seconds, and the page starts playing it, muted. [FFmpeg](https://ffmpeg.org/) encodes it again, to 2 to 4 MB, with its index first, so it plays while it loads. Its sound loses the low rumble and some of the hiss under it, is brought to the same loudness as every other color swatch, and fades in and out over a few hundredths of a second, so the loop doesn’t click. The encoded film then takes the place of Gemini’s, which is deleted.",
         "title": "Shrinking the file"
       },
       "film": {
@@ -72,7 +72,8 @@
   "mode_pick": "Pick a color",
   "mode_upload": "Upload a picture",
   "notification_animating": "Setting it in motion…",
-  "notification_drawing": "Generating…",
+  "notification_drawing": "Drawing the photograph…",
+  "notification_encoding": "Ready to watch. Finishing its sound…",
   "notification_failed_rejected": "This one couldn’t be made. Try another picture or color.",
   "notification_failed_unavailable": "The color swatch couldn’t be made. Try again later.",
   "notification_naming": "Naming the color…",
@@ -83,7 +84,8 @@
   "session_failed": "Could not start a session",
   "session_retry": "Reload to try again.",
   "stage_animating": "Setting it in motion…",
-  "stage_drawing": "Generating…",
+  "stage_drawing": "Drawing the photograph…",
+  "stage_encoding": "Ready to watch. Finishing its sound…",
   "stage_naming": "Naming the color…",
   "status_closest": "Closest to the picked color",
   "status_exact": "The picked color",
