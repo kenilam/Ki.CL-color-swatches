@@ -34,7 +34,6 @@ const Make: React.FunctionComponent = () => {
       <section aria-label={t('action', { context: 'find' })}>
         <Segmented
           aria-label={t('label', { context: 'source' })}
-          collapse='stack'
           disabled={busy}
           onValueChange={(value) => {
             setMode(value as Mode);
