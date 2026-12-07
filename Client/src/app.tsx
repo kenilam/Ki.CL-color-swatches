@@ -3,6 +3,9 @@ import React from 'react';
 // API
 import { Provider } from 'api/client';
 
+// Notifications
+import { Notification, NotificationProvider } from 'notification';
+
 // Routes
 import { Route, Router } from 'design/router';
 
@@ -13,20 +16,36 @@ import { useResponsive } from 'design/hooks';
 import { ColorSwatches } from 'color-swatches/client';
 
 import { Header } from './header';
-import { Session } from './session';
+import { Session, checkSession } from './session';
+
+// On its own the page has no site for a notice to link into, so notices show unlinked.
+const resolve = () => {
+  return undefined;
+};
 
 const App: React.FunctionComponent = () => {
   useResponsive();
 
   return (
-    <Session>
-      <Provider>
-        <Header />
-        <Router>
-          <Route path='/*' element={<ColorSwatches />} />
-        </Router>
-      </Provider>
-    </Session>
+    <Provider>
+      <NotificationProvider resolve={resolve}>
+        <Session>
+          <Header />
+          <Router>
+            <Route
+              path='/*'
+              protectedBy={checkSession}
+              element={
+                <>
+                  <ColorSwatches />
+                  <Notification />
+                </>
+              }
+            />
+          </Router>
+        </Session>
+      </NotificationProvider>
+    </Provider>
   );
 };
 
