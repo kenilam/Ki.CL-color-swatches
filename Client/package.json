@@ -42,7 +42,7 @@
     "jose": "^6.2.18",
     "sass": "1.102.0",
     "typescript": "7",
-    "vite": "8.1.5",
+    "vite": "8.4.2",
     "vite-plugin-compression2": "^2.5.3",
     "ws": "^8.21.1"
   }
