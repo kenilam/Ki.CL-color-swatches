@@ -3979,10 +3979,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chromonym@npm:3.18.1":
-  version: 3.18.1
-  resolution: "chromonym@npm:3.18.1"
-  checksum: 10c0/584b0d8aaaf6ede876ae4389ca72043f802ffe6fbd6611bb1177f2ca2b286160f39da132c8a3c2284587e8cd5ee5ae6bd3bac0787c945bdb9e52b9c993a77cd6
+"chromonym@npm:3.18.2":
+  version: 3.18.2
+  resolution: "chromonym@npm:3.18.2"
+  checksum: 10c0/69d75c43f509194d2b229fa8a8f0303e2da55dceaa4c9845f37e9a783c942b14e3fdd97d18164d1f8af9f421de0f5a5c258453922a62333cb18506355149734b
   languageName: node
   linkType: hard
 
@@ -4037,7 +4037,7 @@ __metadata:
     "@types/react-dom": "npm:19.2.3"
     "@types/ws": "npm:^8.18.2"
     "@vitejs/plugin-react": "npm:^6.0.4"
-    chromonym: "npm:3.18.1"
+    chromonym: "npm:3.18.2"
     classnames: "npm:2.5.1"
     graphql: "npm:17"
     graphql-ws: "npm:^6.2.0"
