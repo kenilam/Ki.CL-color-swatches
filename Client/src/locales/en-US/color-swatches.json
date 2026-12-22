@@ -90,6 +90,7 @@
   "stage_naming": "Naming the color…",
   "status_closest": "Closest to the picked color",
   "status_exact": "The picked color",
+  "summary": "Color swatches turns one color into a short film. You pick a color or upload a picture, and a model names the color and chooses a subject in it. [Gemini 3 Pro Image](https://aistudio.google.com/docs/image-generation) draws the subject, a vision model scores the result, and [Gemini Omni](https://aistudio.google.com/docs/omni) sets it moving as an eight-second loop with its own sound. [FFmpeg](https://ffmpeg.org/) shrinks the file, and the browser plays a tone under it that the same model chose. Each swatch also shows its closest Pantone color.",
   "term_cmyk": "CMYK",
   "term_hex": "HEX",
   "term_pantone": "PANTONE",
