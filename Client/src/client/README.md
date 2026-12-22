@@ -25,7 +25,7 @@ swatch and shows it.
   film is its own layer (`card/backdrop/`) that moves at half the page's speed as the banner scrolls away, with a
   scroll-driven animation, and stays still with reduced motion. Moving to
   another color swatch keeps the same page, so only what changes is drawn again.
-  `use-color swatch.ts` fetches the color swatch and subscribes to `colorSwatchUpdated` while
+  `use-color-swatch.ts` fetches the color swatch and subscribes to `colorSwatchUpdated` while
   it's being made, so the still and then the film appear as each is ready.
   Every part reads the color swatch from the cache with `use-card.ts`.
 - **`card/chip/`** has two versions. `narrower/`, at the `narrower`
@@ -55,7 +55,7 @@ swatch and shows it.
   color field is the design system's `ColorPicker` in place
   (`presentation='widget'`). Moving the color opens the existing color swatch
   nearest to it, measured in OKLab (`oklab.ts`), so picking browses. Below
-  the picker, `make/pick/color swatches/` lists every finished color swatch, marks the one
+  the picker, `make/pick/color-swatches/` lists every finished color swatch, marks the one
   on the page as exact or closest to the picked color, and scrolls it into
   view; the list and the allowance are fetched again each time the sheet opens (`maker/use-refresh.ts`) and when the color swatch on the page is ready; choosing one opens it and moves the picker to its color, and closes the
   sheet where it fills the screen (`narrow` and below), where the sheet is a
