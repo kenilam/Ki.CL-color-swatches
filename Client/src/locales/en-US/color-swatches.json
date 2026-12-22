@@ -10,11 +10,11 @@
     "intro": "A color swatch starts from a color: one you pick, or the one that defines a picture you upload. A model names the color and chooses something to photograph in it, and the photograph is set moving as a film that loops.",
     "notes": {
       "nearest": {
-        "text": "Moving the color picker opens the color swatch nearest to it. Nearness is the distance between the two colors in OKLab, where equal distances look about equally different, which isn’t true of their hex values.",
+        "text": "Moving the color picker opens the color swatch nearest to it. Nearness is the distance between the two colors in [OKLab](https://bottosson.github.io/posts/oklab/), where equal distances look about equally different, which isn’t true of their hex values.",
         "title": "Finding a color swatch"
       },
       "pantone": {
-        "text": "Each color swatch shows the closest color in Pantone’s coated range, found by [chromonym](https://github.com/simiancraft/chromonym) with the CIEDE2000 color difference, ΔE. Below 1 the two look the same; above 5 the difference is easy to see. Pantone’s colors are inks on paper and their screen values are approximations, so this is the nearest match, not the color swatch’s own Pantone number.",
+        "text": "Each color swatch shows the closest color in [Pantone](https://www.pantone.com/)’s coated range, found by [chromonym](https://github.com/simiancraft/chromonym) with the CIEDE2000 color difference, ΔE. Below 1 the two look the same; above 5 the difference is easy to see. Pantone’s colors are inks on paper and their screen values are approximations, so this is the nearest match, not the color swatch’s own Pantone number.",
         "title": "The Pantone match"
       },
       "sound": {
